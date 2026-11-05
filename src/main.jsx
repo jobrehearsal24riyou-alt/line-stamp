@@ -10,6 +10,7 @@ import LineStampMaker from "./components/LineStampMaker";
 import LinePromptSet from "./components/LinePromptSet";
 import StampGallery from "./components/StampGallery";
 import DataManagement from "./components/DataManagement";
+import HelpPopup from "./components/HelpPopup";
 
 import { usePromptData } from "./hooks/usePromptData";
 import { createTheme } from "./constants/theme";
@@ -18,6 +19,7 @@ import "./App.css";
 import { invoke } from "@tauri-apps/api/core";
 import { check } from "@tauri-apps/plugin-updater";
 
+const ICON_FEATURE_AVAILABLE = false;
 
 function MainApp() {
   const {
@@ -65,7 +67,7 @@ function MainApp() {
   });
   const [isIconTabVisible, setIsIconTabVisible] = React.useState(() => {
     const savedValue = window.localStorage.getItem("icon-tab-visible");
-    return savedValue === "true";
+    return ICON_FEATURE_AVAILABLE && savedValue === "true";
   });
   const [isCheckingForUpdates, setIsCheckingForUpdates] = React.useState(false);
   const [updateStatus, setUpdateStatus] = React.useState("");
@@ -77,6 +79,10 @@ function MainApp() {
   });
 
   React.useEffect(() => {
+    if (!ICON_FEATURE_AVAILABLE && isIconTabVisible) {
+      setIsIconTabVisible(false);
+      return;
+    }
     window.localStorage.setItem("icon-tab-visible", String(isIconTabVisible));
     if (!isIconTabVisible && activeTab === "icons") {
       setActiveTab("stamps");
@@ -136,17 +142,19 @@ function MainApp() {
     <main className={`container ${isDarkMode ? "" : "light-mode"}`} style={{ color: theme.textMain }}>
 
       <div className="tab-menu">
-        {isIconTabVisible && <button className={`tab-button ${activeTab === "icons" ? "active" : ""}`} onClick={() => setActiveTab("icons")} style={topTabStyle("icons")}>アイコン</button>}
-        <button
-          className={`tab-button ${activeTab === "stamps" ? "active" : ""}`}
-          onClick={() => setActiveTab("stamps")}
-          style={topTabStyle("stamps", theme.lineColor)}
-
-        >LINEスタンプ</button>
-        <button className={`tab-button ${activeTab === "set" ? "active" : ""}`} onClick={() => setActiveTab("set")} style={topTabStyle("set", theme.lineColor)}>8枚セット</button>
-        <button className={`tab-button ${activeTab === "gallery" ? "active" : ""}`} onClick={() => setActiveTab("gallery")} style={topTabStyle("gallery", theme.lineColor)}>ギャラリー</button>
-        <button className={`tab-button ${activeTab === "data" ? "active" : ""}`} onClick={() => setActiveTab("data")} style={topTabStyle("data", theme.lineColor)}>データ追加</button>
-        <button className={`tab-button ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")} style={topTabStyle("settings")}>設定</button>
+        {isIconTabVisible && <span className="button-help-pair"><button className={`tab-button ${activeTab === "icons" ? "active" : ""}`} onClick={() => setActiveTab("icons")} style={topTabStyle("icons")}>アイコン</button><HelpPopup label="アイコン" text={"種類と画風を選び、アイコン画像用の\nプロンプトを作成します。"} align="left" /></span>}
+        <span className="button-help-pair">
+          <button
+            className={`tab-button ${activeTab === "stamps" ? "active" : ""}`}
+            onClick={() => setActiveTab("stamps")}
+            style={topTabStyle("stamps", theme.lineColor)}
+          >LINEスタンプ</button>
+          <HelpPopup label="LINEスタンプ" text={"キャラクターや画風などを選び、1枚分の\n画像生成プロンプトを作成します。"} align="left" />
+        </span>
+        <span className="button-help-pair"><button className={`tab-button ${activeTab === "set" ? "active" : ""}`} onClick={() => setActiveTab("set")} style={topTabStyle("set", theme.lineColor)}>8枚セット</button><HelpPopup label="8枚セット" text={"1枚目を基準に、2〜8枚目のimg2img用\nプロンプトをまとめて作成します。"} /></span>
+        <span className="button-help-pair"><button className={`tab-button ${activeTab === "gallery" ? "active" : ""}`} onClick={() => setActiveTab("gallery")} style={topTabStyle("gallery", theme.lineColor)}>ギャラリー</button><HelpPopup label="ギャラリー" text={"生成した画像を取り込み、スタンプの\nセットごとに整理・管理します。"} /></span>
+        <span className="button-help-pair"><button className={`tab-button ${activeTab === "data" ? "active" : ""}`} onClick={() => setActiveTab("data")} style={topTabStyle("data", theme.lineColor)}>データ追加</button><HelpPopup label="データ追加" text={"キャラクターや画風などの選択肢を\n追加・編集します。"} /></span>
+        <span className="button-help-pair"><button className={`tab-button ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")} style={topTabStyle("settings")}>設定</button><HelpPopup label="設定" text={"表示モードやタブ表示、アプリの\n更新確認などを設定します。"} /></span>
       </div>
 
       {/* アイコンタブ */}
@@ -260,28 +268,41 @@ function MainApp() {
       <div className={`tab-content ${activeTab === "settings" ? "active" : ""}`}>
         <h2>設定</h2>
         <p className="setting-description">アプリの表示モードや全体設定を変更できます。</p>
-        <button className="theme-toggle-btn" onClick={() => setIsDarkMode(!isDarkMode)}>
-          {isDarkMode ? "☀️ ライトモードにする" : "🌙 ダークモードにする"}
-        </button>
-        <label style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "20px", color: theme.textMain, fontWeight: 600, cursor: "pointer" }}>
-          <input
-            type="checkbox"
-            checked={isIconTabVisible}
-            onChange={(event) => setIsIconTabVisible(event.target.checked)}
-            style={{ width: "16px", height: "16px", accentColor: theme.activeColor, cursor: "pointer" }}
-          />
-          <span>アイコンタブボタンを表示する</span>
-        </label>
-        <p className="setting-description">オフにすると、上部の「アイコン」メニューボタンを非表示にします。</p>
-        <button className="theme-toggle-btn" onClick={handleCheckForUpdates} disabled={isCheckingForUpdates}>
-          {isCheckingForUpdates ? "更新を確認中…" : "アプリの更新を確認"}
-        </button>
+        <span className="button-help-pair">
+          <button className="theme-toggle-btn" onClick={() => setIsDarkMode(!isDarkMode)}>
+            {isDarkMode ? "☀️ ライトモードにする" : "🌙 ダークモードにする"}
+          </button>
+          <HelpPopup label="表示モード" text={"画面全体の色をライトモードと\nダークモードで切り替えます。"} align="left" />
+        </span>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "20px", color: theme.textMain }}>
+          <label style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, cursor: "not-allowed", opacity: 0.55 }}>
+            <input
+              type="checkbox"
+              checked={false}
+              disabled
+              aria-describedby="icon-feature-status"
+              style={{ width: "16px", height: "16px", accentColor: theme.activeColor, cursor: "not-allowed" }}
+            />
+            <span>アイコンタブボタンを表示する</span>
+          </label>
+          <HelpPopup label="アイコンタブ" text={"アイコン機能は現在開発中のため、\nまだ有効にできません。"} align="left" />
+        </div>
+        <p id="icon-feature-status" className="setting-description">アイコン機能は現在開発中です。完成するまで選択できません。</p>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}>
+          <span className="button-help-pair">
+            <button className="theme-toggle-btn" onClick={handleCheckForUpdates} disabled={isCheckingForUpdates}>
+              {isCheckingForUpdates ? "更新を確認中…" : "アプリの更新を確認"}
+            </button>
+            <HelpPopup label="アプリの更新を確認" text={"GitHub Releasesの最新版を確認します。毎回押す必要はなく、\n更新を確認したいときだけ使用してください。"} align="left" />
+          </span>
+          <span className="button-help-pair">
+            <button className="theme-toggle-btn" onClick={handleStartLLM}>
+              🤖 LLMサーバーを起動（テスト用）
+            </button>
+            <HelpPopup label="LLMサーバーを起動" text={"日本語の指示でプロンプトを変更したいときに起動します。\n起動したままでも、通常の操作が遅くなることはありません。"} />
+          </span>
+        </div>
         {updateStatus && <p className="setting-description">{updateStatus}</p>}
-        {/* ↓↓↓ ここから追加(テスト用、後で消す) ↓↓↓ */}
-        <button className="theme-toggle-btn" onClick={handleStartLLM} style={{ marginLeft: "12px" }}>
-          🤖 LLMサーバーを起動（テスト用）
-        </button>
-        {/* ↑↑↑ ここまで追加 ↑↑↑ */}
       </div>
     </main>
   );

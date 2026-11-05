@@ -1,5 +1,6 @@
 import React, { useRef, useEffect } from "react";
 import AiChatBox from "./AiChatBox";
+import HelpPopup from "./HelpPopup";
 import PromptAnalyzer from "./PromptAnalyzer";
 import { ALL_LINE_POSES, LINE_POSE_CATEGORIES } from "../data/linePoseCategories";
 import {
@@ -33,6 +34,16 @@ const ANIMAL_TYPE_LABELS = {
 const FIXED_PREFIX = "high quality, cute kawaii character";
 const FIXED_STYLE = "LINE sticker style, white outline, transparent background, simple illustration";
 
+const STEP_HELP = {
+  1: "キャラクターの大まかな種類を選びます。\n次の項目で具体的なキャラクターを選べます。",
+  2: "スタンプに登場するキャラクターを選びます。",
+  3: "キャラクターと組み合わせる道具などの\nカテゴリを選びます。",
+  4: "キャラクターと組み合わせる道具などを選びます。",
+  "4-2": "キャラクターと選んだ道具などの関係を選びます。\n持つ・一体化・擬態から選べます。",
+  "4-3": "カテゴリとポーズを選び、\nキャラクターの動きを指定します。",
+  5: "任意で画風を選び、表示される細かな特徴を\n複数選んでプロンプトに追加できます。",
+};
+
 // アコーディオンセクションのコンポーネント
 function AccordionSection({ stepNumber, title, isOpen, onToggle, selectedLabel, children, theme, isFirst = false }) {
   return (
@@ -40,8 +51,8 @@ function AccordionSection({ stepNumber, title, isOpen, onToggle, selectedLabel, 
       marginTop: isFirst ? "0px" : "12px",
       borderRadius: "8px",
       border: `2px solid ${theme.cardBorder}`,
-      overflow: "hidden"
-    }}>
+      overflow: "visible"
+    }}> 
       <div
         onClick={onToggle}
         style={{
@@ -51,8 +62,11 @@ function AccordionSection({ stepNumber, title, isOpen, onToggle, selectedLabel, 
           cursor: onToggle ? "pointer" : "default"
         }}
       >
-        <span style={{ fontWeight: "600", color: theme.textMain }}>
-          ■ {stepNumber}. {title}
+        <span className="button-help-pair">
+          <span style={{ fontWeight: "600", color: theme.textMain }}>■ {stepNumber}. {title}</span>
+          <span onClick={(event) => event.stopPropagation()}>
+            <HelpPopup label={title} text={STEP_HELP[stepNumber]} align="left" />
+          </span>
         </span>
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           {!isOpen && selectedLabel && (
@@ -484,15 +498,18 @@ export default function LineStampMaker({
         <div style={{
           width: "320px", flexShrink: 0,
           borderRadius: "8px", border: `2px solid ${theme.cardBorder}`,
-          overflow: "hidden"
+          overflow: "visible"
         }}>
           <div style={{ padding: "12px 16px", background: theme.accordionBg, borderBottom: `2px solid ${theme.cardBorder}` }}>
-            <span style={{ fontWeight: "600", color: theme.textMain }}>■ 吹き出しの設定</span>
+            <span className="button-help-pair">
+              <span style={{ fontWeight: "600", color: theme.textMain }}>■ 吹き出しの設定</span>
+              <HelpPopup label="吹き出しの設定" text={"吹き出しの位置や見た目を指定します。\n位置を「なし」にすると吹き出しは追加されません。"} />
+            </span>
           </div>
           <div style={{ padding: "16px", background: theme.accordionBg }}>
 
             {/* 位置グリッド（3x3） */}
-            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}>位置</p>
+            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}><span className="button-help-pair">位置<HelpPopup label="吹き出しの位置" text={"吹き出しを配置する位置を選びます。\n「なし」を選ぶと吹き出しを追加しません。"} /></span></p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "5px", marginBottom: "16px" }}>
               {SPEECH_BUBBLE_GRID.map((bubble) => {
                 const isChecked = selectedBubble === bubble.id;
@@ -517,7 +534,7 @@ export default function LineStampMaker({
             </div>
 
             {/* サイズ（3列） */}
-            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}>サイズ</p>
+            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}><span className="button-help-pair">サイズ<HelpPopup label="吹き出しのサイズ" text={"吹き出しの大きさを選びます。"} /></span></p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "5px", marginBottom: "16px" }}>
               {BUBBLE_SIZES.map((size) => {
                 const isChecked = selectedBubbleSize === size.id;
@@ -538,7 +555,7 @@ export default function LineStampMaker({
             </div>
 
             {/* 形状 */}
-            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}>形状</p>
+            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}><span className="button-help-pair">形状<HelpPopup label="吹き出しの形状" text={"吹き出しの形を選びます。\n「なし」では形を指定しません。"} /></span></p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "5px", marginBottom: "16px" }}>
               {BUBBLE_SHAPES.map((shape) => {
                 const isChecked = selectedBubbleShape === shape.id;
@@ -559,7 +576,7 @@ export default function LineStampMaker({
             </div>
 
             {/* デコレーション（5列×2行） */}
-            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}>デコレーション</p>
+            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}><span className="button-help-pair">デコレーション<HelpPopup label="吹き出しのデコレーション" text={"吹き出しの装飾を選びます。"} /></span></p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "5px", marginBottom: "16px" }}>
               {BUBBLE_DECORATIONS.map((deco) => {
                 const isChecked = selectedDecoration === deco.id;
@@ -581,7 +598,7 @@ export default function LineStampMaker({
             </div>
 
             {/* カラーパレット（5列×2行） */}
-            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}>カラー</p>
+            <p style={{ margin: "0 0 8px", fontSize: "0.8rem", color: theme.textMuted, fontWeight: "600" }}><span className="button-help-pair">カラー<HelpPopup label="吹き出しのカラー" text={"吹き出しの色を選びます。"} /></span></p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "5px" }}>
               {BUBBLE_COLORS.map((col) => {
                 const isChecked = selectedColor === col.id;
@@ -622,7 +639,7 @@ export default function LineStampMaker({
         }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
             <p style={{ margin: 0, fontSize: "0.85rem", color: theme.lineColor, fontWeight: "bold" }}>
-              📋 出力される完成プロンプト（直接編集できます）
+              <span className="button-help-pair">📋 出力される完成プロンプト（直接編集できます）<HelpPopup label="完成プロンプト" text={"選択内容から生成された文章です。\n直接編集してコピーし、画像生成に使えます。"} align="left" /></span>
             </p>
             <div style={{ display: "flex", gap: "8px" }}>
               <button onClick={handleAiRefine}

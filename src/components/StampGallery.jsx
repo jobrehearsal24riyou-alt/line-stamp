@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
+import HelpPopup from "./HelpPopup";
 
 const TARGETS = [8, 16, 24, 32, 40];
 
@@ -102,9 +103,9 @@ export default function StampGallery({ theme }) {
     <h2 style={{ color: theme.lineColor, marginBottom: 8 }}>LINEスタンプ・ギャラリー</h2>
     <p style={{ color: theme.textMuted, marginBottom: 16 }}>Downloads の画像を Pictures\\Line_stamps に移動し、取り込み日ごとに整理します。</p>
     <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
-      <button style={outline} disabled={busy} onClick={() => reloadAfter(() => invoke("initialize_stamp_gallery"), "保管先を準備しました。")}>保管先を初期化</button>
-      <button style={button} disabled={busy} onClick={importDownloads}>Downloadsから一括取り込み</button>
-      <button style={outline} disabled={busy} onClick={reload}>再読み込み</button>
+      <span className="button-help-pair"><button style={outline} disabled={busy} onClick={() => reloadAfter(() => invoke("initialize_stamp_gallery"), "保管先を準備しました。")}>保管先を初期化</button><HelpPopup label="保管先を初期化" text={"Pictures\\Line_stampsフォルダを準備します。\n既存の画像やセットは削除しません。"} align="left" /></span>
+      <span className="button-help-pair"><button style={button} disabled={busy} onClick={importDownloads}>Downloadsから一括取り込み</button><HelpPopup label="Downloadsから一括取り込み" text={"Downloads内の画像を保管先へ移動します。\n取り込み後はDownloadsからなくなります。"} /></span>
+      <span className="button-help-pair"><button style={outline} disabled={busy} onClick={reload}>再読み込み</button><HelpPopup label="再読み込み" text={"保管先を読み直し、画像の追加や削除を\n画面の一覧に反映します。"} /></span>
     </div>
     {gallery.galleryPath && <p style={{ fontSize: ".8rem", color: theme.textMuted }}>保管先: {gallery.galleryPath}</p>}
     {notice && <p style={{ color: theme.successColor || "#16a34a" }}>✓ {notice}</p>}
@@ -113,8 +114,8 @@ export default function StampGallery({ theme }) {
     <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 280px) 1fr", gap: 18, alignItems: "start" }}>
       <aside style={{ background: theme.cardBg, border: "1px solid " + theme.cardBorder, borderRadius: 8, padding: 14 }}>
         <b>セット一覧</b>
-        <button style={{ ...outline, display: "block", width: "100%", marginTop: 10, textAlign: "left" }} onClick={() => { setFilter("all"); setEditing(null); setSelected([]); }}>全画像 ({gallery.images.length})</button>
-        <button style={{ ...outline, display: "block", width: "100%", marginTop: 6, textAlign: "left" }} onClick={() => { setFilter("unassigned"); setEditing(null); setSelected([]); }}>未分類 ({gallery.images.filter((image) => !image.setId).length})</button>
+        <span className="button-help-pair button-help-pair--full" style={{ marginTop: 10 }}><button style={{ ...outline, flex: 1, textAlign: "left" }} onClick={() => { setFilter("all"); setEditing(null); setSelected([]); }}>全画像 ({gallery.images.length})</button><HelpPopup label="全画像" text={"ギャラリーに取り込まれている\nすべての画像を表示します。"} /></span>
+        <span className="button-help-pair button-help-pair--full" style={{ marginTop: 6 }}><button style={{ ...outline, flex: 1, textAlign: "left" }} onClick={() => { setFilter("unassigned"); setEditing(null); setSelected([]); }}>未分類 ({gallery.images.filter((image) => !image.setId).length})</button><HelpPopup label="未分類" text={"まだセットに登録されていない\n画像だけを表示します。"} /></span>
         {gallery.sets.map((set) => <div key={set.id} style={{ marginTop: 8, border: "1px solid " + theme.cardBorder, padding: 8, borderRadius: 6 }}>
           <button style={{ background: "none", border: 0, padding: 0, color: theme.textMain, cursor: "pointer", fontWeight: 700 }} onClick={() => { setEditing(set.id); setFilter(set.id); setSelected([]); }}>{set.name}</button>
           <div style={{ fontSize: ".8rem", color: theme.textMuted, marginTop: 4 }}>{set.imagePaths.length} / {set.targetCount}枚</div>
@@ -132,7 +133,7 @@ export default function StampGallery({ theme }) {
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
             <input value={name} onChange={(event) => setName(event.target.value)} placeholder="セット名" style={{ flex: "1 1 160px", padding: 8 }} />
             <select value={target} onChange={(event) => setTarget(event.target.value)} style={{ padding: 8 }}>{TARGETS.map((number) => <option key={number} value={number}>{number}枚</option>)}</select>
-            <button style={button} disabled={busy} onClick={createSet}>セットを作成 ({selected.length})</button>
+            <span className="button-help-pair"><button style={button} disabled={busy} onClick={createSet}>セットを作成 ({selected.length})</button><HelpPopup label="セットを作成" text={"選択中の画像をまとめて新しいセットを作ります。\n数字は現在選択している画像数です。"} /></span>
           </div>
         </div> : <div style={{ background: theme.cardBg, border: "1px solid " + theme.lineColor, borderRadius: 8, padding: 14, marginBottom: 14 }}>
           <b>「{selectedSet?.name}」を編集中</b>
