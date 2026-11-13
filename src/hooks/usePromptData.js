@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Database from "@tauri-apps/plugin-sql";
 import { initDatabase } from "../lib/initDatabase";
 import { iconSeedData } from "../data/iconSeedData";
@@ -37,6 +37,7 @@ export const usePromptData = () => {
   const [lineSelectedStyle, setLineSelectedStyle] = useState("");
   const [lineSubstyles, setLineSubstyles] = useState([]);
   const [lineSelectedPromptParts, setLineSelectedPromptParts] = useState([]);
+  const loadedLineStyleRef = useRef("");
 
   const [lineEditablePrompt, setLineEditablePrompt] = useState("");
   const [lineIsCopied, setLineIsCopied] = useState(false);
@@ -204,10 +205,19 @@ export const usePromptData = () => {
   // 5. LINE用スタイル連動
   // ==========================================
   useEffect(() => {
+    let cancelled = false;
     if (!lineSelectedStyle) {
+      loadedLineStyleRef.current = "";
       setLineSubstyles([]);
       setLineSelectedPromptParts([]);
-      return;
+      return () => { cancelled = true; };
+    }
+
+    const styleChanged = loadedLineStyleRef.current !== lineSelectedStyle;
+    if (styleChanged) {
+      loadedLineStyleRef.current = "";
+      setLineSubstyles([]);
+      setLineSelectedPromptParts([]);
     }
 
     const fetchLineSubstyles = async () => {
@@ -215,7 +225,7 @@ export const usePromptData = () => {
         const db = await Database.load("sqlite:app.db");
         const result = await db.select(
           `SELECT style_prompts.prompt_id AS substyle_id,
-                  style_prompts.prompt_text AS substyle_name_ja,
+                  COALESCE(NULLIF(TRIM(style_prompts.display_name_ja), ''), style_prompts.prompt_text) AS substyle_name_ja,
                   style_prompts.prompt_text AS prompt_text
            FROM style_prompts
            INNER JOIN styles ON style_prompts.style_id = styles.style_id
@@ -225,15 +235,25 @@ export const usePromptData = () => {
            ORDER BY style_prompts.sort_order ASC, style_prompts.id ASC;`,
           [lineSelectedStyle]
         );
+        if (cancelled) return;
         setLineSubstyles(result);
-        setLineSelectedPromptParts([]);
+        if (styleChanged) {
+          setLineSelectedPromptParts(result.length ? [result[0].prompt_text] : []);
+          loadedLineStyleRef.current = lineSelectedStyle;
+        } else {
+          const available = new Set(result.map((item) => item.prompt_text));
+          setLineSelectedPromptParts((current) => current.filter((part) => available.has(part)));
+        }
       } catch (error) {
-        console.warn("LINE substyle fallback is not available in the browser build.", error);
+        if (cancelled) return;
+        console.warn("LINE substyle fallback is not available in the browser build:", error);
         setLineSubstyles([]);
         setLineSelectedPromptParts([]);
+        loadedLineStyleRef.current = "";
       }
     };
     fetchLineSubstyles();
+    return () => { cancelled = true; };
   }, [lineSelectedStyle, masterRevision]);
 
   // ==========================================
@@ -274,11 +294,9 @@ export const usePromptData = () => {
   // LINE用：サブスタイルチェックボックス
   // ==========================================
   const handleLineCheckboxChange = (promptText) => {
-    if (lineSelectedPromptParts.includes(promptText)) {
-      setLineSelectedPromptParts(lineSelectedPromptParts.filter(p => p !== promptText));
-    } else {
-      setLineSelectedPromptParts([...lineSelectedPromptParts, promptText]);
-    }
+    setLineSelectedPromptParts((current) => current.includes(promptText)
+      ? current.filter((part) => part !== promptText)
+      : [...current, promptText]);
   };
 
   // ==========================================

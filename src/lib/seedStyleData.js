@@ -56,6 +56,31 @@ export const seedStyleData = async (db) => {
     },
   ];
 
+  // 独自のIDを使い、利用者が追加した既存データを上書きしない。
+  const extraStyles = [
+    ["storybook", "絵本風", "Storybook Illustration", [
+      ["絵本風イラスト", "storybook illustration"], ["手描きの線", "hand-drawn linework"], ["温かい色合い", "warm color palette"], ["紙の質感", "paper texture"], ["柔らかな陰影", "soft shading"], ["素朴な雰囲気", "whimsical rustic charm"],
+    ]],
+    ["crayon", "クレヨン風", "Crayon Illustration", [
+      ["クレヨン画", "crayon illustration"], ["クレヨンの線", "crayon strokes"], ["柔らかな色", "soft colors"], ["手描きの質感", "hand-drawn texture"], ["紙の質感", "paper texture"], ["温かみのある雰囲気", "warm playful mood"],
+    ]],
+    ["colored_pencil", "色鉛筆風", "Colored Pencil Illustration", [
+      ["色鉛筆画", "colored pencil illustration"], ["鉛筆の線", "fine pencil strokes"], ["淡い色", "muted colors"], ["紙の質感", "paper texture"], ["重ね塗り", "layered pencil shading"], ["繊細な輪郭", "delicate outlines"],
+    ]],
+    ["plush", "ぬいぐるみ風", "Plush Toy", [
+      ["ぬいぐるみ風", "plush toy style"], ["柔らかな布地", "soft fabric texture"], ["縫い目", "visible stitching"], ["ふわふわ", "fluffy texture"], ["丸い形", "rounded shapes"], ["刺繍の目", "embroidered eyes"],
+    ]],
+    ["clay_animation", "クレイアニメ風", "Clay Animation", [
+      ["クレイアニメ風", "clay animation style"], ["粘土の質感", "sculpted clay texture"], ["丸みのある形", "rounded sculpted forms"], ["柔らかな照明", "soft lighting"], ["手作り感", "handcrafted appearance"], ["マットな仕上げ", "matte finish"],
+    ]],
+    ["pop_art", "ポップアート風", "Pop Art", [
+      ["ポップアート風", "pop art style"], ["鮮やかな色", "vibrant colors"], ["太い輪郭線", "bold outlines"], ["シンプルな模様", "simple graphic patterns"], ["網点", "halftone dots"], ["高いコントラスト", "high contrast"],
+    ]],
+  ];
+  for (const [key, nameJa, nameEn] of extraStyles) {
+    stylesData.push({ style_id: `builtin_line_v1_${key}`, style_name_en: nameEn, style_name_ja: nameJa, display_name_ja: nameJa, display_name_en: nameEn, sort_order: stylesData.length + 1, is_enabled: 1 });
+  }
+
   for (const style of stylesData) {
     await db.execute(
       `INSERT OR IGNORE INTO styles (style_id, style_name_en, style_name_ja, display_name_ja, display_name_en, sort_order, is_enabled)
@@ -90,6 +115,30 @@ export const seedStyleData = async (db) => {
     { style_id: "c006", prompt_id: "c006-p002", display_name_ja: "8ビット", display_name_en: "8-bit", prompt_text: "8-bit", sort_order: 2, is_enabled: 1 },
     { style_id: "c006", prompt_id: "c006-p003", display_name_ja: "レトロゲーム風", display_name_en: "Retro Game Style", prompt_text: "retro game style", sort_order: 3, is_enabled: 1 },
   ];
+
+  const extraExistingPrompts = {
+    c001: [["柔らかなパステル色", "soft pastel colors"], ["丸みのある形", "rounded shapes"]],
+    c002: [["鮮やかな色", "vibrant colors"]],
+    c003: [["幾何学的な形", "geometric shapes"], ["限定された配色", "limited color palette"]],
+    c004: [["丸みのある形", "rounded shapes"], ["鮮やかな色", "vibrant colors"]],
+    c005: [["にじみ", "watercolor washes"], ["紙の質感", "paper texture"]],
+    c006: [["限定された配色", "limited color palette"], ["はっきりしたピクセル", "crisp pixel edges"], ["ディザリング", "dithering"]],
+  };
+  for (const [styleId, prompts] of Object.entries(extraExistingPrompts)) {
+    const existingCount = stylePromptsData.filter((prompt) => prompt.style_id === styleId).length;
+    prompts.forEach(([nameJa, text], index) => stylePromptsData.push({
+      style_id: styleId, prompt_id: `builtin_line_v1_${styleId}_extra_${index + 1}`,
+      display_name_ja: nameJa, display_name_en: text, prompt_text: text,
+      sort_order: existingCount + index + 1, is_enabled: 1,
+    }));
+  }
+  for (const [key, , , prompts] of extraStyles) {
+    prompts.forEach(([nameJa, text], index) => stylePromptsData.push({
+      style_id: `builtin_line_v1_${key}`, prompt_id: `builtin_line_v1_${key}_${index + 1}`,
+      display_name_ja: nameJa, display_name_en: text, prompt_text: text,
+      sort_order: index + 1, is_enabled: 1,
+    }));
+  }
 
   for (const prompt of stylePromptsData) {
     await db.execute(
