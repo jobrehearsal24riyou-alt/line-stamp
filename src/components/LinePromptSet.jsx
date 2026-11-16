@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import HelpPopup from "./HelpPopup";
 import { ALL_LINE_POSES, LINE_POSE_CATEGORIES } from "../data/linePoseCategories";
 import {
   BUBBLE_COLORS,
@@ -17,6 +18,7 @@ const RELATIONS = {
 
 const CATEGORY_LABELS = {
   cat: "cat", dog: "dog", zoo: "zoo animal", aquarium: "aquatic animal", bird: "bird", small: "small animal",
+  forest: "forest animal", farm: "farm animal", prehistoric: "prehistoric creature", fantasy: "fantasy creature",
 };
 
 const getRelation = (prompt) => (prompt?.includes("disguised as") ? RELATIONS.disguised : prompt?.includes("merged with") ? RELATIONS.merged : RELATIONS.holding);
@@ -224,7 +226,7 @@ export default function LinePromptSet({
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    setFileStatus("8件のプロンプトをエクスポートしました。");
+    setFileStatus("8件のプロンプトをファイルに保存しました。");
   };
 
   const handleImportFile = async (event) => {
@@ -246,9 +248,9 @@ export default function LinePromptSet({
         prompt: item.prompt,
         copied: false,
       })));
-      setFileStatus("8件のプロンプトをインポートしました。");
+      setFileStatus("8件のプロンプトを読み込みました。");
     } catch (error) {
-      setFileStatus(`インポートに失敗しました: ${String(error.message || error)}`);
+      setFileStatus(`ファイルの読み込みに失敗しました: ${String(error.message || error)}`);
     }
   };
 
@@ -265,8 +267,8 @@ export default function LinePromptSet({
 
       <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
         <button onClick={() => setShuffleVersion((value) => value + 1)} disabled={!selectedCombination} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", opacity: selectedCombination ? 1 : 0.5 }}>🔀 2〜8枚目を再抽選</button>
-        <button onClick={handleExport} disabled={!rows.length} style={{ padding: "7px 12px", background: theme.lineColor, color: "#ffffff", border: "none", borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬇ プロンプト一括エクスポート</button>
-        <button onClick={() => importInputRef.current?.click()} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬆ プロンプト一括インポート</button>
+        <span className="button-help-pair"><button onClick={handleExport} disabled={!rows.length} style={{ padding: "7px 12px", background: theme.lineColor, color: "var(--color-on-accent)", border: "none", borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬇ プロンプトをファイルに保存</button><HelpPopup label="プロンプトをファイルに保存" text={"8枚分のプロンプトをまとめてファイルに保存します。\n画像は保存されません。"} /></span>
+        <span className="button-help-pair"><button onClick={() => importInputRef.current?.click()} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬆ 保存したファイルを読み込む</button><HelpPopup label="保存したファイルを読み込む" text={"保存したファイルから8枚分のプロンプトを\n読み込み、現在の内容を置き換えます。"} /></span>
         <input ref={importInputRef} type="file" accept=".json,application/json" onChange={handleImportFile} style={{ display: "none" }} />
       </div>
 
@@ -280,7 +282,7 @@ export default function LinePromptSet({
             <section key={index} style={{ padding: "14px", background: theme.previewBg, border: `1px solid ${isBase ? theme.lineColor : theme.cardBorder}`, borderRadius: "8px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
                 <p style={{ margin: 0, fontWeight: "700", color: theme.textMain }}>{index + 1}枚目 {isBase ? "（text2img・基準）" : "（img2img・差分）"}</p>
-                <button onClick={() => handleCopy(index)} disabled={disabled} style={{ padding: "6px 12px", background: row.copied ? "#ea580c" : theme.lineColor, color: "#ffffff", border: "none", borderRadius: "5px", fontWeight: "700", opacity: disabled ? 0.5 : 1 }}>{row.copied ? "✓ コピーしました！" : "📋 コピー"}</button>
+                <button onClick={() => handleCopy(index)} disabled={disabled} style={{ padding: "6px 12px", background: row.copied ? "var(--color-copy-confirmation)" : theme.lineColor, color: "var(--color-on-accent)", border: "none", borderRadius: "5px", fontWeight: "700", opacity: disabled ? 0.5 : 1 }}>{row.copied ? "✓ コピーしました！" : "📋 コピー"}</button>
               </div>
 
               {!isBase && <>

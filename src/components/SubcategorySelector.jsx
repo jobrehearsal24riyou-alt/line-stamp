@@ -114,7 +114,7 @@ export default function SubcategorySelector({
                       </div>
                       <div style={{
                         fontSize: "0.75rem",
-                        color: isSubChecked ? "rgba(255,255,255,0.8)" : theme.textMuted,
+                        color: isSubChecked ? "var(--color-subdued-on-accent)" : theme.textMuted,
                         marginTop: "4px", whiteSpace: "nowrap",
                         overflow: "hidden", textOverflow: "ellipsis"
                       }}>

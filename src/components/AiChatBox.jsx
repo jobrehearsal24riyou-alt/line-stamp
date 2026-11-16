@@ -124,7 +124,7 @@ export default function AiChatBox({ currentPrompt, onApplyPrompt, theme }) {
             alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
             maxWidth: "85%",
             background: msg.role === "user" ? theme.activeColor : theme.cardBg,
-            color: msg.role === "user" ? "#ffffff" : theme.textMain,
+            color: msg.role === "user" ? "var(--color-on-accent)" : theme.textMain,
             padding: "8px 12px", borderRadius: "10px",
             fontSize: "0.85rem", lineHeight: "1.4",
             border: msg.role === "user" ? "none" : `1px solid ${theme.cardBorder}`,
@@ -137,7 +137,7 @@ export default function AiChatBox({ currentPrompt, onApplyPrompt, theme }) {
                   onClick={() => handleApply(msg.content)}
                   style={{
                     padding: "3px 10px", fontSize: "0.75rem",
-                    background: "#7c3aed", color: "#ffffff",
+                    background: "var(--color-ai)", color: "var(--color-on-accent)",
                     border: "none", borderRadius: "4px", cursor: "pointer"
                   }}
                 >
@@ -153,7 +153,7 @@ export default function AiChatBox({ currentPrompt, onApplyPrompt, theme }) {
       </div>
 
       {error && (
-        <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "#dc2626" }}>⚠ {error}</p>
+        <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "var(--color-error)" }}>⚠ {error}</p>
       )}
 
       <div style={{ display: "flex", gap: "8px" }}>
@@ -177,7 +177,7 @@ export default function AiChatBox({ currentPrompt, onApplyPrompt, theme }) {
           style={{
             padding: "0 16px",
             background: isLoading ? theme.cardBorder : theme.activeColor,
-            color: "#ffffff", border: "none", borderRadius: "6px",
+            color: "var(--color-on-accent)", border: "none", borderRadius: "6px",
             fontWeight: "bold", cursor: isLoading ? "default" : "pointer"
           }}
         >

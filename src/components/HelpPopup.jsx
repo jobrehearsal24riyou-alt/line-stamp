@@ -1,11 +1,19 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useId, useRef, useState } from "react";
 import "./HelpPopup.css";
+
+export const HelpVisibilityContext = createContext(true);
 
 /**
  * ボタンの機能説明を3秒間表示するヘルプポップアップ。
  * @param {{ label: string, text: string, align?: "left" | "right" }} props
  */
 export default function HelpPopup({ label, text, align = "right" }) {
+  const visible = useContext(HelpVisibilityContext);
+  if (!visible) return null;
+  return <VisibleHelpPopup label={label} text={text} align={align} />;
+}
+
+function VisibleHelpPopup({ label, text, align }) {
   const [isOpen, setIsOpen] = useState(false);
   const timerRef = useRef(null);
   const popupId = useId();

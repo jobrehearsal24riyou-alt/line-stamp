@@ -72,13 +72,13 @@ export default function PromptPreview({ editablePrompt, setEditablePrompt, handl
             disabled={isAiLoading}
             style={{
               padding: "6px 14px",
-              background: isAiLoading ? theme.cardBorder : "#7c3aed",
-              color: "#ffffff",
+              background: isAiLoading ? theme.cardBorder : "var(--color-ai)",
+              color: "var(--color-on-accent)",
               border: "none", borderRadius: "4px",
               fontWeight: "bold",
               cursor: isAiLoading ? "default" : "pointer",
               transition: "all 0.2s ease",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+              boxShadow: "0 2px 4px var(--color-button-shadow)"
             }}
           >
             {isAiLoading ? "整形中..." : "🤖 AIで整形"}
@@ -88,11 +88,11 @@ export default function PromptPreview({ editablePrompt, setEditablePrompt, handl
             style={{
               padding: "6px 14px",
               background: isCopied ? theme.successColor : theme.activeColor,
-              color: "#ffffff",
+              color: "var(--color-on-accent)",
               border: "none", borderRadius: "4px",
               fontWeight: "bold", cursor: "pointer",
               transition: "all 0.2s ease",
-              boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+              boxShadow: "0 2px 4px var(--color-button-shadow)"
             }}
           >
             {isCopied ? "✓ コピーしました" : "📋 プロンプトをコピー"}
@@ -101,7 +101,7 @@ export default function PromptPreview({ editablePrompt, setEditablePrompt, handl
       </div>
 
       {aiError && (
-        <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "#dc2626" }}>
+        <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "var(--color-error)" }}>
           ⚠ {aiError}
         </p>
       )}

@@ -68,8 +68,8 @@ export default function PromptAnalyzer({ currentPrompt, theme }) {
           disabled={isLoading}
           style={{
             padding: "6px 14px",
-            background: isLoading ? theme.cardBorder : "#0891b2",
-            color: "#ffffff", border: "none", borderRadius: "4px",
+            background: isLoading ? theme.cardBorder : "var(--color-analysis)",
+            color: "var(--color-on-accent)", border: "none", borderRadius: "4px",
             fontWeight: "bold", cursor: isLoading ? "default" : "pointer",
             transition: "all 0.2s ease"
           }}
@@ -79,7 +79,7 @@ export default function PromptAnalyzer({ currentPrompt, theme }) {
       </div>
 
       {error && (
-        <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "#dc2626" }}>⚠ {error}</p>
+        <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "var(--color-error)" }}>⚠ {error}</p>
       )}
 
       {analysis && (

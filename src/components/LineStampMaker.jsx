@@ -28,6 +28,10 @@ const ANIMAL_TYPE_LABELS = {
   aquarium: "水族館",
   bird: "鳥類",
   small: "小動物",
+  forest: "森の動物",
+  farm: "牧場・家畜",
+  prehistoric: "恐竜・古代生物",
+  fantasy: "空想の生き物",
 };
 
 // 固定プロンプト（自動で追加される部分）
@@ -71,7 +75,7 @@ function AccordionSection({ stepNumber, title, isOpen, onToggle, selectedLabel, 
         <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
           {!isOpen && selectedLabel && (
             <span style={{
-              fontSize: "0.85rem", color: "#ffffff",
+              fontSize: "0.85rem", color: "var(--color-on-accent)",
               fontWeight: "600", background: theme.lineColor,
               padding: "2px 10px", borderRadius: "20px"
             }}>
@@ -287,7 +291,7 @@ export default function LineStampMaker({
                       padding: "10px 18px", borderRadius: "20px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                       background: isChecked ? theme.lineColor : "transparent",
-                      color: isChecked ? "#ffffff" : theme.textMain,
+                      color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                     }}
                   >{ANIMAL_TYPE_LABELS[type]}</button>
@@ -314,7 +318,7 @@ export default function LineStampMaker({
                         padding: "10px 18px", borderRadius: "8px",
                         border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                         background: isChecked ? theme.lineColor : theme.cardBg,
-                        color: isChecked ? "#ffffff" : theme.textMain,
+                        color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                         fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                       }}
                     >{subject.name_ja}</button>
@@ -342,7 +346,7 @@ export default function LineStampMaker({
                         padding: "10px 18px", borderRadius: "20px",
                         border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                         background: isChecked ? theme.lineColor : "transparent",
-                        color: isChecked ? "#ffffff" : theme.textMain,
+                        color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                         fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                       }}
                     >{cat.name_ja}</button>
@@ -370,7 +374,7 @@ export default function LineStampMaker({
                         padding: "10px 18px", borderRadius: "8px",
                         border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                         background: isChecked ? theme.lineColor : theme.cardBg,
-                        color: isChecked ? "#ffffff" : theme.textMain,
+                        color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                         fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                       }}
                     >{comb.name_ja}</button>
@@ -397,7 +401,7 @@ export default function LineStampMaker({
                         padding: "10px 18px", borderRadius: "20px",
                         border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                         background: isChecked ? theme.lineColor : "transparent",
-                        color: isChecked ? "#ffffff" : theme.textMain,
+                        color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                         fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                       }}
                     >{style.label}</button>
@@ -419,7 +423,7 @@ export default function LineStampMaker({
                       <button key={category.id}
                         onClick={() => { setSelectedPoseCategoryId(category.id); setSelectedPose(category.poses[0].id); }}
                         aria-pressed={isChecked}
-                        style={{ padding: "9px 15px", borderRadius: "8px", border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`, background: isChecked ? theme.lineColor : theme.cardBg, color: isChecked ? "#ffffff" : theme.textMain, fontWeight: "600", cursor: "pointer" }}
+                        style={{ padding: "9px 15px", borderRadius: "8px", border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`, background: isChecked ? theme.lineColor : theme.cardBg, color: isChecked ? "var(--color-on-accent)" : theme.textMain, fontWeight: "600", cursor: "pointer" }}
                       >{category.label}</button>
                     );
                   })}
@@ -432,7 +436,7 @@ export default function LineStampMaker({
                     const isChecked = selectedPose === pose.id;
                     return (
                       <button key={pose.id} onClick={() => setSelectedPose(pose.id)} aria-pressed={isChecked}
-                        style={{ padding: "10px 18px", borderRadius: "20px", border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`, background: isChecked ? theme.lineColor : "transparent", color: isChecked ? "#ffffff" : theme.textMain, fontWeight: "600", cursor: "pointer" }}>
+                        style={{ padding: "10px 18px", borderRadius: "20px", border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`, background: isChecked ? theme.lineColor : "transparent", color: isChecked ? "var(--color-on-accent)" : theme.textMain, fontWeight: "600", cursor: "pointer" }}>
                         {pose.label}
                       </button>
                     );
@@ -458,7 +462,7 @@ export default function LineStampMaker({
                         padding: "10px 18px", borderRadius: "8px",
                         border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                         background: isChecked ? theme.lineColor : theme.cardBg,
-                        color: isChecked ? "#ffffff" : theme.textMain,
+                        color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                         fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                       }}
                     >{st.style_name_ja}</button>
@@ -480,7 +484,7 @@ export default function LineStampMaker({
                             padding: "6px 14px", borderRadius: "6px",
                             border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                             background: isChecked ? theme.lineColor : theme.cardBg,
-                            color: isChecked ? "#ffffff" : theme.textMain,
+                            color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                             fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease",
                             fontSize: "0.85rem"
                           }}
@@ -520,7 +524,7 @@ export default function LineStampMaker({
                       height: "52px", borderRadius: "8px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                       background: isChecked ? theme.lineColor : theme.cardBg,
-                      color: isChecked ? "#ffffff" : theme.textMain,
+                      color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       cursor: "pointer", transition: "all 0.15s ease",
                       display: "flex", flexDirection: "column",
                       alignItems: "center", justifyContent: "center", gap: "2px"
@@ -545,7 +549,7 @@ export default function LineStampMaker({
                       height: "36px", borderRadius: "6px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                       background: isChecked ? theme.lineColor : theme.cardBg,
-                      color: isChecked ? "#ffffff" : theme.textMain,
+                      color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease",
                       fontSize: "0.75rem"
                     }}
@@ -566,7 +570,7 @@ export default function LineStampMaker({
                       height: "36px", borderRadius: "6px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                       background: isChecked ? theme.lineColor : theme.cardBg,
-                      color: isChecked ? "#ffffff" : theme.textMain,
+                      color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease",
                       fontSize: "0.7rem", padding: "2px"
                     }}
@@ -587,7 +591,7 @@ export default function LineStampMaker({
                       height: "44px", borderRadius: "6px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                       background: isChecked ? theme.lineColor : theme.cardBg,
-                      color: isChecked ? "#ffffff" : theme.textMain,
+                      color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease",
                       fontSize: "0.7rem", padding: "2px",
                       display: "flex", alignItems: "center", justifyContent: "center"
@@ -609,14 +613,14 @@ export default function LineStampMaker({
                       height: "44px", borderRadius: "6px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
                       background: isChecked ? theme.lineColor : theme.cardBg,
-                      color: isChecked ? "#ffffff" : theme.textMain,
+                      color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       cursor: "pointer", transition: "all 0.15s ease",
                       display: "flex", flexDirection: "column",
                       alignItems: "center", justifyContent: "center", gap: "2px"
                     }}
                   >
                     {col.color ? (
-                      <span style={{ width: "18px", height: "18px", borderRadius: "50%", background: col.color, border: "1px solid rgba(0,0,0,0.15)" }} />
+                      <span style={{ width: "18px", height: "18px", borderRadius: "50%", background: col.color, border: "1px solid var(--color-swatch-border)" }} />
                     ) : (
                       <span style={{ fontSize: "0.8rem" }}>✖️</span>
                     )}
@@ -646,10 +650,10 @@ export default function LineStampMaker({
                 disabled={isAiLoading}
                 style={{
                   padding: "6px 14px",
-                  background: isAiLoading ? theme.cardBorder : "#7c3aed",
-                  color: "#ffffff", border: "none", borderRadius: "4px",
+                  background: isAiLoading ? theme.cardBorder : "var(--color-ai)",
+                  color: "var(--color-on-accent)", border: "none", borderRadius: "4px",
                   fontWeight: "bold", cursor: isAiLoading ? "default" : "pointer",
-                  transition: "all 0.2s ease", boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+                  transition: "all 0.2s ease", boxShadow: "0 2px 4px var(--color-button-shadow)"
                 }}
               >
                 {isAiLoading ? "整形中..." : "🤖 AIで整形"}
@@ -658,9 +662,9 @@ export default function LineStampMaker({
                 style={{
                   padding: "6px 14px",
                   background: lineIsCopied ? theme.successColor : theme.lineColor,
-                  color: "#ffffff", border: "none", borderRadius: "4px",
+                  color: "var(--color-on-accent)", border: "none", borderRadius: "4px",
                   fontWeight: "bold", cursor: "pointer",
-                  transition: "all 0.2s ease", boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
+                  transition: "all 0.2s ease", boxShadow: "0 2px 4px var(--color-button-shadow)"
                 }}
               >
                 {lineIsCopied ? "✓ コピーしました！" : "📄 プロンプトをコピー"}
@@ -669,7 +673,7 @@ export default function LineStampMaker({
           </div>
 
           {aiError && (
-            <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "#dc2626" }}>
+            <p style={{ margin: "0 0 8px 0", fontSize: "0.8rem", color: "var(--color-error)" }}>
               ⚠ {aiError}
             </p>
           )}

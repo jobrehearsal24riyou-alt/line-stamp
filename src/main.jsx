@@ -10,10 +10,10 @@ import LineStampMaker from "./components/LineStampMaker";
 import LinePromptSet from "./components/LinePromptSet";
 import StampGallery from "./components/StampGallery";
 import DataManagement from "./components/DataManagement";
-import HelpPopup from "./components/HelpPopup";
+import HelpPopup, { HelpVisibilityContext } from "./components/HelpPopup";
 
 import { usePromptData } from "./hooks/usePromptData";
-import { createTheme } from "./constants/theme";
+import { createTheme, THEME_OPTIONS } from "./constants/theme";
 import "./App.css";
 // 以下テスト用import
 import { invoke } from "@tauri-apps/api/core";
@@ -54,11 +54,23 @@ function MainApp() {
     reloadMasterData,
 
     // テーマ
-    isDarkMode, setIsDarkMode,
+    isDarkMode: startsInDarkMode,
   } = usePromptData();
 
-  const theme = createTheme(isDarkMode);
+  const [themeId, setThemeId] = React.useState(() => {
+    const savedTheme = window.localStorage.getItem("app-theme");
+    return THEME_OPTIONS.some(({ id }) => id === savedTheme)
+      ? savedTheme
+      : startsInDarkMode ? "dark" : "light";
+  });
+  const theme = createTheme(themeId);
+  const { isDarkMode } = theme;
+  function changeTheme(nextThemeId) {
+    setThemeId(nextThemeId);
+    window.localStorage.setItem("app-theme", nextThemeId);
+  }
   const [activeTab, setActiveTab] = React.useState("stamps");
+  const [isHelpVisible, setIsHelpVisible] = React.useState(true);
   const [lineBubbleSettings, setLineBubbleSettings] = React.useState({
     enabled: false,
     bubbleId: "none",
@@ -71,10 +83,10 @@ function MainApp() {
   });
   const [isCheckingForUpdates, setIsCheckingForUpdates] = React.useState(false);
   const [updateStatus, setUpdateStatus] = React.useState("");
-  const inactiveTabBackground = isDarkMode ? "#475569" : "#e5e7eb";
-  const inactiveTabText = isDarkMode ? "#e2e8f0" : "#475569";
+  const inactiveTabBackground = "var(--inactive-tab-bg)";
+  const inactiveTabText = "var(--inactive-tab-text)";
   const topTabStyle = (tabKey, activeColor = theme.activeBg) => ({
-    color: activeTab === tabKey ? "#ffffff" : inactiveTabText,
+    color: activeTab === tabKey ? "var(--color-on-accent)" : inactiveTabText,
     background: activeTab === tabKey ? activeColor : inactiveTabBackground,
   });
 
@@ -139,7 +151,21 @@ function MainApp() {
   }
   // ↑↑↑ ここまで ↑↑↑
   return (
-    <main className={`container ${isDarkMode ? "" : "light-mode"}`} style={{ color: theme.textMain }}>
+    <HelpVisibilityContext.Provider value={isHelpVisible}>
+    <main className={`container ${isDarkMode ? "" : "light-mode"}`} style={{ ...theme.cssVariables, color: theme.textMain }}>
+
+      <div className="help-visibility-bar">
+        <label className="theme-picker">
+          テーマ
+          <select value={themeId} onChange={(event) => changeTheme(event.target.value)}>
+            {THEME_OPTIONS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+        <button type="button" className="help-visibility-toggle" aria-pressed={isHelpVisible}
+          onClick={() => setIsHelpVisible((visible) => !visible)}>
+          {isHelpVisible ? "？ヘルプを非表示" : "？ヘルプを表示"}
+        </button>
+      </div>
 
       <div className="tab-menu">
         {isIconTabVisible && <span className="button-help-pair"><button className={`tab-button ${activeTab === "icons" ? "active" : ""}`} onClick={() => setActiveTab("icons")} style={topTabStyle("icons")}>アイコン</button><HelpPopup label="アイコン" text={"種類と画風を選び、アイコン画像用の\nプロンプトを作成します。"} align="left" /></span>}
@@ -269,7 +295,7 @@ function MainApp() {
         <h2>設定</h2>
         <p className="setting-description">アプリの表示モードや全体設定を変更できます。</p>
         <span className="button-help-pair">
-          <button className="theme-toggle-btn" onClick={() => setIsDarkMode(!isDarkMode)}>
+          <button className="theme-toggle-btn" onClick={() => changeTheme(isDarkMode ? "light" : "dark")}>
             {isDarkMode ? "☀️ ライトモードにする" : "🌙 ダークモードにする"}
           </button>
           <HelpPopup label="表示モード" text={"画面全体の色をライトモードと\nダークモードで切り替えます。"} align="left" />
@@ -305,6 +331,7 @@ function MainApp() {
         {updateStatus && <p className="setting-description">{updateStatus}</p>}
       </div>
     </main>
+    </HelpVisibilityContext.Provider>
   );
 }
 

@@ -45,7 +45,7 @@ export default function StampGallery({ theme }) {
   const selectedSet = editing ? gallery.sets.find((set) => set.id === editing) : null;
   const viewingSet = viewingSetId ? gallery.sets.find((set) => set.id === viewingSetId) : null;
   const viewingImages = viewingSet ? viewingSet.imagePaths.map((path) => gallery.images.find((image) => image.path === path)).filter(Boolean) : [];
-  const button = { border: "none", borderRadius: 6, padding: "9px 13px", color: "#fff", background: theme.lineColor, cursor: busy ? "default" : "pointer", fontWeight: 700, opacity: busy ? .65 : 1 };
+  const button = { border: "none", borderRadius: 6, padding: "9px 13px", color: "var(--color-on-accent)", background: theme.lineColor, cursor: busy ? "default" : "pointer", fontWeight: 700, opacity: busy ? .65 : 1 };
   const outline = { ...button, background: theme.cardBg, color: theme.textMain, border: "1px solid " + theme.cardBorder };
   const toggle = (path) => setSelected((current) => current.includes(path) ? current.filter((item) => item !== path) : [...current, path]);
 
@@ -108,8 +108,8 @@ export default function StampGallery({ theme }) {
       <span className="button-help-pair"><button style={outline} disabled={busy} onClick={reload}>再読み込み</button><HelpPopup label="再読み込み" text={"保管先を読み直し、画像の追加や削除を\n画面の一覧に反映します。"} /></span>
     </div>
     {gallery.galleryPath && <p style={{ fontSize: ".8rem", color: theme.textMuted }}>保管先: {gallery.galleryPath}</p>}
-    {notice && <p style={{ color: theme.successColor || "#16a34a" }}>✓ {notice}</p>}
-    {errors.length > 0 && <div style={{ background: "#fef2f2", color: "#b91c1c", padding: 10, borderRadius: 6 }}>{errors.map((error, index) => <div key={index}>{error}</div>)}</div>}
+    {notice && <p style={{ color: theme.successColor || "var(--color-notice)" }}>✓ {notice}</p>}
+    {errors.length > 0 && <div style={{ background: "var(--color-error-bg)", color: "var(--color-error-text)", padding: 10, borderRadius: 6 }}>{errors.map((error, index) => <div key={index}>{error}</div>)}</div>}
 
     <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 280px) 1fr", gap: 18, alignItems: "start" }}>
       <aside style={{ background: theme.cardBg, border: "1px solid " + theme.cardBorder, borderRadius: 8, padding: 14 }}>
@@ -122,7 +122,7 @@ export default function StampGallery({ theme }) {
           <div style={{ display: "flex", gap: 5, marginTop: 7 }}>
             <button style={{ ...outline, padding: "4px 7px", fontSize: ".75rem" }} onClick={() => updateSet(set)}>名前変更</button>
             <button style={{ ...outline, padding: "4px 7px", fontSize: ".75rem" }} onClick={() => setViewingSetId(set.id)}>閲覧</button>
-            <button style={{ ...outline, padding: "4px 7px", fontSize: ".75rem", color: "#dc2626" }} onClick={() => deleteSet(set)}>削除</button>
+            <button style={{ ...outline, padding: "4px 7px", fontSize: ".75rem", color: "var(--color-error)" }} onClick={() => deleteSet(set)}>削除</button>
           </div>
         </div>)}
       </aside>
@@ -156,33 +156,33 @@ export default function StampGallery({ theme }) {
                 title={image.fileName}
                 style={{ position: "relative", padding: 5, background: selected.includes(image.path) ? theme.previewBg : theme.cardBg, border: "2px solid " + (selected.includes(image.path) ? theme.lineColor : theme.cardBorder), borderRadius: 7, color: theme.textMain, textAlign: "left", cursor: "pointer" }}
               >
-                <img src={convertFileSrc(image.path)} alt={image.fileName} style={{ width: "100%", height: 110, objectFit: "contain", display: "block", background: "#f8fafc" }} />
+                <img src={convertFileSrc(image.path)} alt={image.fileName} style={{ width: "100%", height: 110, objectFit: "contain", display: "block", background: "var(--color-image-bg)" }} />
                 <div style={{ marginTop: 5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: ".75rem" }}>{image.fileName}</div>
                 {image.setId && <div style={{ fontSize: ".68rem", color: theme.lineColor }}>セット済み</div>}
-                <button type="button" onClick={(event) => { event.stopPropagation(); setDeleteTarget(image); }} aria-label={image.fileName + "を削除"} style={{ position: "absolute", left: 8, bottom: 8, border: "none", borderRadius: 4, padding: "3px 6px", background: "#dc2626", color: "#fff", cursor: "pointer", fontSize: ".7rem" }}>削除</button>
-                {selected.includes(image.path) && <span style={{ position: "absolute", top: 8, right: 8, background: theme.lineColor, color: "#fff", borderRadius: "50%", width: 22, height: 22, textAlign: "center" }}>✓</span>}
+                <button type="button" onClick={(event) => { event.stopPropagation(); setDeleteTarget(image); }} aria-label={image.fileName + "を削除"} style={{ position: "absolute", left: 8, bottom: 8, border: "none", borderRadius: 4, padding: "3px 6px", background: "var(--color-error)", color: "var(--color-on-accent)", cursor: "pointer", fontSize: ".7rem" }}>削除</button>
+                {selected.includes(image.path) && <span style={{ position: "absolute", top: 8, right: 8, background: theme.lineColor, color: "var(--color-on-accent)", borderRadius: "50%", width: 22, height: 22, textAlign: "center" }}>✓</span>}
               </div>)}
             </div>
           </section>)}</div>}
       </section>
     </div>
 
-    {viewingSet && <div role="presentation" onClick={() => setViewingSetId(null)} style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: "rgba(15,23,42,.62)" }}>
+    {viewingSet && <div role="presentation" onClick={() => setViewingSetId(null)} style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, background: "var(--color-overlay)" }}>
       <div role="dialog" onClick={(event) => event.stopPropagation()} style={{ width: "min(860px, 100%)", maxHeight: "90vh", overflow: "auto", background: theme.cardBg, padding: 18, borderRadius: 12 }}>
         <h3>{viewingSet.name}</h3>
         <button style={outline} onClick={() => setViewingSetId(null)}>閉じる</button>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(120px, 1fr))", gap: 10, marginTop: 12 }}>
-          {viewingImages.map((image, index) => <div key={image.path}><img src={convertFileSrc(image.path)} alt={viewingSet.name + " " + (index + 1) + "枚目"} style={{ width: "100%", height: 120, objectFit: "contain" }} /><div>{index + 1}. {image.fileName}</div><button style={{ ...outline, color: "#dc2626" }} onClick={() => setDeleteTarget(image)}>削除</button></div>)}
+          {viewingImages.map((image, index) => <div key={image.path}><img src={convertFileSrc(image.path)} alt={viewingSet.name + " " + (index + 1) + "枚目"} style={{ width: "100%", height: 120, objectFit: "contain" }} /><div>{index + 1}. {image.fileName}</div><button style={{ ...outline, color: "var(--color-error)" }} onClick={() => setDeleteTarget(image)}>削除</button></div>)}
         </div>
       </div>
     </div>}
 
-    {deleteTarget && <div role="presentation" onClick={() => setDeleteTarget(null)} style={{ position: "fixed", inset: 0, zIndex: 1001, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(15,23,42,.62)" }}>
+    {deleteTarget && <div role="presentation" onClick={() => setDeleteTarget(null)} style={{ position: "fixed", inset: 0, zIndex: 1001, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--color-overlay)" }}>
       <div role="dialog" onClick={(event) => event.stopPropagation()} style={{ background: theme.cardBg, padding: 18, borderRadius: 12, width: "min(440px, 100%)" }}>
         <h3>画像を削除しますか？</h3>
         <p>「{deleteTarget.fileName}」を削除します。元に戻せません。</p>
         <button style={outline} onClick={() => setDeleteTarget(null)}>キャンセル</button>
-        <button style={{ ...button, background: "#dc2626", marginLeft: 8 }} disabled={busy} onClick={deleteImage}>削除する</button>
+        <button style={{ ...button, background: "var(--color-error)", marginLeft: 8 }} disabled={busy} onClick={deleteImage}>削除する</button>
       </div>
     </div>}
   </div>;
