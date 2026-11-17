@@ -38,8 +38,9 @@ export const createBubbleVariants = (bubbleSettings, count = 7) => {
   if (!bubbleSettings?.enabled || bubbleSettings.bubbleId === "none") return Array(count).fill(null);
 
   const availableColors = BUBBLE_COLORS.filter((color) => color.id !== "none" && color.id !== bubbleSettings.colorId);
-  return shuffle(availableColors).slice(0, count).map((color) => ({
-    colorId: color.id,
+  const colors = shuffle(availableColors);
+  return Array.from({ length: count }, (_, index) => ({
+    colorId: colors[index % colors.length].id,
     shapeId: shuffle(BUBBLE_SHAPES)[0]?.id || "none",
     decorationId: shuffle(BUBBLE_DECORATIONS)[0]?.id || "none",
   }));
@@ -89,6 +90,7 @@ const normalizeBubbleVariant = (value) => {
 };
 
 export default function LinePromptSet({
+  count = 8,
   basePrompt,
   lineSubjects,
   lineCombinations,
@@ -99,6 +101,7 @@ export default function LinePromptSet({
   bubbleSettings,
   theme,
 }) {
+  const differenceCount = count - 1;
   const selectedSubject = lineSubjects.find((item) => item.subject_id === selectedSubjectId);
   const selectedCombination = lineCombinations.find((item) => item.combination_id === selectedCombinationId);
   const relation = getRelation(basePrompt);
@@ -116,19 +119,27 @@ export default function LinePromptSet({
     && item.combination_id !== selectedCombinationId
   )), [lineCombinations, selectedCombinationCategoryId, selectedCombinationId]);
 
-  const candidatePoses = useMemo(() => shuffle(selectedPoseCategory.poses.filter((pose) => pose.id !== basePose?.id)).slice(0, 7).map((pose) => pose.prompt), [basePose, selectedPoseCategory, shuffleVersion]);
-  const bubbleVariants = useMemo(() => createBubbleVariants(bubbleSettings), [bubbleSettings, shuffleVersion]);
+  const candidatePoses = useMemo(() => shuffle(selectedPoseCategory.poses.filter((pose) => pose.id !== basePose?.id)).slice(0, differenceCount).map((pose) => pose.prompt), [basePose, selectedPoseCategory, shuffleVersion, differenceCount]);
+  const bubbleVariants = useMemo(() => createBubbleVariants(bubbleSettings, differenceCount), [bubbleSettings, shuffleVersion, differenceCount]);
 
   const pairs = useMemo(() => {
     const targets = shuffle(lineSubjects.filter((item) => (
       (!selectedAnimalType || item.animal_type === selectedAnimalType) && item.subject_id !== selectedSubjectId
     )));
     const partners = shuffle(partnerCandidates);
-    if (!targets.length || !partners.length) return Array(7).fill(null);
+    if (!targets.length || !partners.length) return Array(differenceCount).fill(null);
+
+    if (count === 16) {
+      return Array.from({ length: differenceCount }, (_, index) => {
+        const targetIndex = index % targets.length;
+        const round = Math.floor(index / targets.length);
+        return { target: targets[targetIndex], partner: partners[(targetIndex + round) % partners.length] };
+      });
+    }
 
     const result = [];
     const usedPairs = new Set();
-    for (let index = 0; index < 7; index += 1) {
+    for (let index = 0; index < differenceCount; index += 1) {
       const target = targets[index % targets.length];
       let partnerIndex = index % partners.length;
       let partner = partners[partnerIndex];
@@ -144,32 +155,46 @@ export default function LinePromptSet({
       result.push({ target, partner });
     }
     return result;
-  }, [lineSubjects, selectedAnimalType, selectedSubjectId, partnerCandidates, shuffleVersion]);
+  }, [lineSubjects, selectedAnimalType, selectedSubjectId, partnerCandidates, shuffleVersion, count, differenceCount]);
 
-  const makeRows = () => Array.from({ length: 8 }, (_, index) => {
-    const pair = pairs[index - 1];
-    const target = index === 0 ? selectedSubject?.name_en || "" : pair?.target?.name_en || "";
-    const partner = index === 0 ? selectedCombination?.name_en || "" : pair?.partner?.name_en || "";
-    const pose = index === 0 ? "" : candidatePoses[(index - 1) % candidatePoses.length];
-    const bubbleVariant = index === 0 ? null : bubbleVariants[index - 1];
+  const makeRows = () => {
+    const pairUses = new Map();
+    return Array.from({ length: count }, (_, index) => {
+      const pair = pairs[index - 1];
+      const target = index === 0 ? selectedSubject?.name_en || "" : pair?.target?.name_en || "";
+      const partner = index === 0 ? selectedCombination?.name_en || "" : pair?.partner?.name_en || "";
+      let pose = index === 0 ? "" : candidatePoses[(index - 1) % candidatePoses.length];
+      if (count === 16 && pair) {
+        const key = `${pair.target.subject_id}:${pair.partner.combination_id}`;
+        const used = pairUses.get(key) || new Set();
+        if (used.has(pose)) pose = candidatePoses.find((candidate) => !used.has(candidate)) || pose;
+        used.add(pose);
+        pairUses.set(key, used);
+      }
+      const bubbleVariant = index === 0 ? null : bubbleVariants[index - 1];
 
-    return {
-      target,
-      partner,
-      pose,
-      bubbleVariant,
-      prompt: index === 0 ? basePrompt || "" : createImg2ImgPrompt({
-        target, targetCategory, partnerCategory, relation, partner, pose, bubbleSettings, bubbleVariant,
-      }),
-      copied: false,
-    };
-  });
+      return {
+        target,
+        partner,
+        pose,
+        bubbleVariant,
+        prompt: index === 0 ? basePrompt || "" : createImg2ImgPrompt({
+          target, targetCategory, partnerCategory, relation, partner, pose, bubbleSettings, bubbleVariant,
+        }),
+        copied: false,
+      };
+    });
+  };
 
   const [rows, setRows] = useState(() => makeRows());
+  const previousShuffle = useRef(shuffleVersion);
 
   useEffect(() => {
-    setRows(makeRows());
-  }, [basePrompt, selectedSubjectId, selectedCombinationId, selectedCombinationCategoryId, pairs, candidatePoses, bubbleVariants, targetCategory, partnerCategory, relation, bubbleSettings]);
+    const rerolled = previousShuffle.current !== shuffleVersion;
+    previousShuffle.current = shuffleVersion;
+    const nextRows = makeRows();
+    setRows((current) => rerolled ? [current[0], ...nextRows.slice(1)] : nextRows);
+  }, [basePrompt, selectedSubjectId, selectedCombinationId, selectedCombinationCategoryId, pairs, candidatePoses, bubbleVariants, targetCategory, partnerCategory, relation, bubbleSettings, shuffleVersion]);
 
   const updateRow = (index, field, value) => {
     setRows((current) => current.map((row, rowIndex) => {
@@ -221,12 +246,12 @@ export default function LinePromptSet({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `line-stamp-prompts-${new Date().toISOString().slice(0, 10)}.json`;
+    link.download = `line-stamp-prompts-${count}-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
-    setFileStatus("8件のプロンプトをファイルに保存しました。");
+    setFileStatus(`${count}件のプロンプトをファイルに保存しました。`);
   };
 
   const handleImportFile = async (event) => {
@@ -237,8 +262,14 @@ export default function LinePromptSet({
     try {
       const parsed = JSON.parse(await file.text());
       const importedRows = Array.isArray(parsed) ? parsed : parsed?.prompts;
-      if (!Array.isArray(importedRows) || importedRows.length !== 8 || importedRows.some((item) => !item || typeof item.prompt !== "string")) {
-        throw new Error("8件のプロンプトを含むJSONファイルを選択してください。");
+      if (!Array.isArray(importedRows) || importedRows.some((item) => !item || typeof item.prompt !== "string")) {
+        throw new Error("保存したプロンプトのJSONファイルを選択してください。");
+      }
+      if (importedRows.length !== count) {
+        const importedCount = importedRows.length;
+        throw new Error(importedCount === 8 || importedCount === 16
+          ? `${importedCount}枚セットのタブで読み込んでください。`
+          : `${count}件のプロンプトを含むファイルを選択してください。`);
       }
       setRows(importedRows.map((item, index) => ({
         target: typeof item.target === "string" ? item.target : "",
@@ -248,7 +279,7 @@ export default function LinePromptSet({
         prompt: item.prompt,
         copied: false,
       })));
-      setFileStatus("8件のプロンプトを読み込みました。");
+      setFileStatus(`${count}件のプロンプトを読み込みました。`);
     } catch (error) {
       setFileStatus(`ファイルの読み込みに失敗しました: ${String(error.message || error)}`);
     }
@@ -259,16 +290,16 @@ export default function LinePromptSet({
   return (
     <div style={{ marginTop: "16px" }}>
       <div style={{ padding: "14px 16px", background: theme.accordionBg, border: `1px solid ${theme.lineColor}`, borderRadius: "8px", marginBottom: "16px" }}>
-        <p style={{ margin: "0 0 6px", fontWeight: "700", color: theme.textMain }}>1枚目を基準画像にする img2img 8枚セット</p>
-        <p style={{ margin: 0, color: theme.textMuted, fontSize: "0.85rem", lineHeight: "1.6" }}>2〜8枚目は対象物・相手要素・ポーズを抽選します。1枚目で吹き出しを設定した場合は位置とサイズを維持し、色・形状・デコレーションを抽選します。</p>
+        <p style={{ margin: "0 0 6px", fontWeight: "700", color: theme.textMain }}>1枚目を基準画像にする img2img {count}枚セット</p>
+        <p style={{ margin: 0, color: theme.textMuted, fontSize: "0.85rem", lineHeight: "1.6" }}>2〜{count}枚目は対象物・相手要素・ポーズを抽選します。1枚目で吹き出しを設定した場合は位置とサイズを維持し、色・形状・デコレーションを抽選します。</p>
       </div>
 
       {!canGenerateSet && <div style={{ padding: "14px 16px", background: theme.cardBg, border: `1px solid ${theme.cardBorder}`, borderRadius: "8px", color: theme.textMuted, marginBottom: "16px" }}>まず「LINEスタンプ」タブで条件を選択してください。</div>}
 
       <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
-        <button onClick={() => setShuffleVersion((value) => value + 1)} disabled={!selectedCombination} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", opacity: selectedCombination ? 1 : 0.5 }}>🔀 2〜8枚目を再抽選</button>
-        <span className="button-help-pair"><button onClick={handleExport} disabled={!rows.length} style={{ padding: "7px 12px", background: theme.lineColor, color: "var(--color-on-accent)", border: "none", borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬇ プロンプトをファイルに保存</button><HelpPopup label="プロンプトをファイルに保存" text={"8枚分のプロンプトをまとめてファイルに保存します。\n画像は保存されません。"} /></span>
-        <span className="button-help-pair"><button onClick={() => importInputRef.current?.click()} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬆ 保存したファイルを読み込む</button><HelpPopup label="保存したファイルを読み込む" text={"保存したファイルから8枚分のプロンプトを\n読み込み、現在の内容を置き換えます。"} /></span>
+        <button onClick={() => setShuffleVersion((value) => value + 1)} disabled={!selectedCombination} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", opacity: selectedCombination ? 1 : 0.5 }}>🔀 2〜{count}枚目を再抽選</button>
+        <span className="button-help-pair"><button onClick={handleExport} disabled={!rows.length} style={{ padding: "7px 12px", background: theme.lineColor, color: "var(--color-on-accent)", border: "none", borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬇ プロンプトをファイルに保存</button><HelpPopup label="プロンプトをファイルに保存" text={`${count}枚分のプロンプトをまとめてファイルに保存します。\n画像は保存されません。`} /></span>
+        <span className="button-help-pair"><button onClick={() => importInputRef.current?.click()} style={{ padding: "7px 12px", background: theme.cardBg, color: theme.textMain, border: `1px solid ${theme.cardBorder}`, borderRadius: "5px", fontWeight: "700", cursor: "pointer" }}>⬆ 保存したファイルを読み込む</button><HelpPopup label="保存したファイルを読み込む" text={`保存したファイルから${count}枚分のプロンプトを\n読み込み、現在の内容を置き換えます。`} /></span>
         <input ref={importInputRef} type="file" accept=".json,application/json" onChange={handleImportFile} style={{ display: "none" }} />
       </div>
 

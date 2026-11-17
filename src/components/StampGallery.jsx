@@ -3,10 +3,22 @@ import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import HelpPopup from "./HelpPopup";
 
 const TARGETS = [8, 16, 24, 32, 40];
+const DEFAULT_YEAR = 2026;
+const DEFAULT_MONTH = 11;
+const YEARS = Array.from({ length: 5 }, (_, index) => DEFAULT_YEAR - index);
+const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
+
+function importDate(image) {
+  const time = Number(image.importedAt);
+  const date = new Date(time * 1000);
+  return time > 0 && Number.isFinite(date.getTime()) ? date : null;
+}
 
 export default function StampGallery({ theme }) {
   const [gallery, setGallery] = useState({ images: [], sets: [], galleryPath: "" });
   const [filter, setFilter] = useState("all");
+  const [year, setYear] = useState(DEFAULT_YEAR);
+  const [month, setMonth] = useState(DEFAULT_MONTH);
   const [selected, setSelected] = useState([]);
   const [name, setName] = useState("");
   const [target, setTarget] = useState(8);
@@ -23,19 +35,21 @@ export default function StampGallery({ theme }) {
   }, []);
   useEffect(() => { reload(); }, [reload]);
 
-  const visible = useMemo(() => gallery.images
+  const monthImages = useMemo(() => gallery.images.filter((image) => {
+    const date = importDate(image);
+    return date?.getFullYear() === year && date.getMonth() + 1 === month;
+  }), [gallery.images, year, month]);
+
+  const visible = useMemo(() => monthImages
     .filter((image) => filter === "all" || (filter === "unassigned" ? !image.setId : image.setId === filter))
     .slice()
     .sort((a, b) => Number(a.importedAt || 0) - Number(b.importedAt || 0) || a.fileName.localeCompare(b.fileName)),
-    [gallery.images, filter]);
+    [monthImages, filter]);
 
   const groups = useMemo(() => {
     const map = new Map();
     visible.forEach((image) => {
-      const time = Number(image.importedAt);
-      const label = Number.isFinite(time) && time > 0
-        ? new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(new Date(time * 1000))
-        : "取り込み日不明";
+      const label = new Intl.DateTimeFormat("ja-JP", { year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(importDate(image));
       if (!map.has(label)) map.set(label, []);
       map.get(label).push(image);
     });
@@ -111,11 +125,32 @@ export default function StampGallery({ theme }) {
     {notice && <p style={{ color: theme.successColor || "var(--color-notice)" }}>✓ {notice}</p>}
     {errors.length > 0 && <div style={{ background: "var(--color-error-bg)", color: "var(--color-error-text)", padding: 10, borderRadius: 6 }}>{errors.map((error, index) => <div key={index}>{error}</div>)}</div>}
 
+    <div style={{ display: "grid", gap: 8, margin: "14px 0 16px" }}>
+      <div role="group" aria-label="取り込み年" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {YEARS.map((value) => (
+          <button key={value} type="button" aria-pressed={value === year} disabled={busy}
+            style={value === year ? button : outline}
+            onClick={() => { if (value !== year) { setYear(value); setSelected([]); } }}>
+            {value}年
+          </button>
+        ))}
+      </div>
+      <div role="group" aria-label="取り込み月" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {MONTHS.map((value) => (
+          <button key={value} type="button" aria-pressed={value === month} disabled={busy}
+            style={value === month ? button : outline}
+            onClick={() => { if (value !== month) { setMonth(value); setSelected([]); } }}>
+            {value}月
+          </button>
+        ))}
+      </div>
+    </div>
+
     <div style={{ display: "grid", gridTemplateColumns: "minmax(220px, 280px) 1fr", gap: 18, alignItems: "start" }}>
       <aside style={{ background: theme.cardBg, border: "1px solid " + theme.cardBorder, borderRadius: 8, padding: 14 }}>
         <b>セット一覧</b>
-        <span className="button-help-pair button-help-pair--full" style={{ marginTop: 10 }}><button style={{ ...outline, flex: 1, textAlign: "left" }} onClick={() => { setFilter("all"); setEditing(null); setSelected([]); }}>全画像 ({gallery.images.length})</button><HelpPopup label="全画像" text={"ギャラリーに取り込まれている\nすべての画像を表示します。"} /></span>
-        <span className="button-help-pair button-help-pair--full" style={{ marginTop: 6 }}><button style={{ ...outline, flex: 1, textAlign: "left" }} onClick={() => { setFilter("unassigned"); setEditing(null); setSelected([]); }}>未分類 ({gallery.images.filter((image) => !image.setId).length})</button><HelpPopup label="未分類" text={"まだセットに登録されていない\n画像だけを表示します。"} /></span>
+        <span className="button-help-pair button-help-pair--full" style={{ marginTop: 10 }}><button style={{ ...outline, flex: 1, textAlign: "left" }} onClick={() => { setFilter("all"); setEditing(null); setSelected([]); }}>全画像 ({monthImages.length})</button><HelpPopup label="全画像" text={"選んだ年月の画像をすべて表示します。"} /></span>
+        <span className="button-help-pair button-help-pair--full" style={{ marginTop: 6 }}><button style={{ ...outline, flex: 1, textAlign: "left" }} onClick={() => { setFilter("unassigned"); setEditing(null); setSelected([]); }}>未分類 ({monthImages.filter((image) => !image.setId).length})</button><HelpPopup label="未分類" text={"選んだ年月のうち、セットに未登録の画像を表示します。"} /></span>
         {gallery.sets.map((set) => <div key={set.id} style={{ marginTop: 8, border: "1px solid " + theme.cardBorder, padding: 8, borderRadius: 6 }}>
           <button style={{ background: "none", border: 0, padding: 0, color: theme.textMain, cursor: "pointer", fontWeight: 700 }} onClick={() => { setEditing(set.id); setFilter(set.id); setSelected([]); }}>{set.name}</button>
           <div style={{ fontSize: ".8rem", color: theme.textMuted, marginTop: 4 }}>{set.imagePaths.length} / {set.targetCount}枚</div>
@@ -143,7 +178,7 @@ export default function StampGallery({ theme }) {
         </div>}
 
         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 9 }}><b>{filter === "all" ? "全画像" : filter === "unassigned" ? "未分類画像" : selectedSet?.name || "セット画像"}</b><span style={{ color: theme.textMuted }}>{visible.length} 件 / 選択 {selected.length} 件</span></div>
-        {visible.length === 0 ? <div style={{ padding: 24, border: "1px dashed " + theme.cardBorder, color: theme.textMuted }}>表示する画像はありません。</div> :
+        {visible.length === 0 ? <div style={{ padding: 24, border: "1px dashed " + theme.cardBorder, color: theme.textMuted }}>{year}年{month}月に表示する画像はありません。</div> :
           <div>{groups.map((group) => <section key={group.label} style={{ marginBottom: 18 }}>
             <h3 style={{ margin: "0 0 8px", color: theme.textMain, fontSize: "1rem" }}>{group.label}</h3>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(130px, 1fr))", gap: 10 }}>

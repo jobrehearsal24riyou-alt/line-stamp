@@ -290,7 +290,7 @@ export default function LineStampMaker({
                     style={{
                       padding: "10px 18px", borderRadius: "20px",
                       border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
-                      background: isChecked ? theme.lineColor : "transparent",
+                      background: isChecked ? theme.lineColor : theme.cardBg,
                       color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                       fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                     }}
@@ -345,7 +345,7 @@ export default function LineStampMaker({
                       style={{
                         padding: "10px 18px", borderRadius: "20px",
                         border: isChecked ? `2px solid ${theme.lineColor}` : `1px solid ${theme.cardBorder}`,
-                        background: isChecked ? theme.lineColor : "transparent",
+                        background: isChecked ? theme.lineColor : theme.cardBg,
                         color: isChecked ? "var(--color-on-accent)" : theme.textMain,
                         fontWeight: "600", cursor: "pointer", transition: "all 0.15s ease"
                       }}
