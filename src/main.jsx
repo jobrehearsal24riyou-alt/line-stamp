@@ -9,6 +9,7 @@ import PromptPreview from "./components/PromptPreview";
 import LineStampMaker from "./components/LineStampMaker";
 import LinePromptSet from "./components/LinePromptSet";
 import StampGallery from "./components/StampGallery";
+import OriginalCharacterMaker from "./components/OriginalCharacterMaker";
 import DataManagement from "./components/DataManagement";
 import HelpPopup, { HelpVisibilityContext } from "./components/HelpPopup";
 
@@ -179,6 +180,11 @@ function MainApp() {
           <HelpPopup label="LINEスタンプ" text={"キャラクターや画風などを選び、1枚分の\n画像生成プロンプトを作成します。"} align="left" />
         </span>
         <span className="button-help-pair"><button className={`tab-button ${activeTab === "set" ? "active" : ""}`} onClick={() => setActiveTab("set")} style={topTabStyle("set", theme.lineColor)}>セット用プロンプト</button><HelpPopup label="セット用プロンプト" text={"1枚目を基準に、8枚または16枚のセット用\nプロンプトをまとめて作成します。"} /></span>
+        <span className="button-help-pair">
+          <button className={`tab-button ${activeTab === "original" ? "active" : ""}`}
+            onClick={() => setActiveTab("original")} style={topTabStyle("original", theme.lineColor)}>オリジナルキャラ</button>
+          <HelpPopup label="オリジナルキャラ" text={"同じキャラクターで表情・ポーズを変えた\n8枚のプロンプトを作成し、保存できます。"} />
+        </span>
         <span className="button-help-pair"><button className={`tab-button ${activeTab === "gallery" ? "active" : ""}`} onClick={() => setActiveTab("gallery")} style={topTabStyle("gallery", theme.lineColor)}>ギャラリー</button><HelpPopup label="ギャラリー" text={"生成した画像を取り込み、スタンプの\nセットごとに整理・管理します。"} /></span>
         <span className="button-help-pair"><button className={`tab-button ${activeTab === "data" ? "active" : ""}`} onClick={() => setActiveTab("data")} style={topTabStyle("data", theme.lineColor)}>データ追加</button><HelpPopup label="データ追加" text={"キャラクターや画風などの選択肢を\n追加・編集します。"} /></span>
         <span className="button-help-pair"><button className={`tab-button ${activeTab === "settings" ? "active" : ""}`} onClick={() => setActiveTab("settings")} style={topTabStyle("settings")}>設定</button><HelpPopup label="設定" text={"表示モードやタブ表示、アプリの\n更新確認などを設定します。"} /></span>
@@ -294,6 +300,11 @@ function MainApp() {
             />
           </div>
         ))}
+      </div>
+
+      {/* オリジナルキャラタブ */}
+      <div className={`tab-content ${activeTab === "original" ? "active" : ""}`}>
+        <OriginalCharacterMaker theme={theme} active={activeTab === "original"} />
       </div>
 
       {/* ギャラリータブ */}

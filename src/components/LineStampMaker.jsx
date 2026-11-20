@@ -3,6 +3,7 @@ import AiChatBox from "./AiChatBox";
 import HelpPopup from "./HelpPopup";
 import PromptAnalyzer from "./PromptAnalyzer";
 import { ALL_LINE_POSES, LINE_POSE_CATEGORIES } from "../data/linePoseCategories";
+import { ANIMAL_TYPE_LABELS } from "../data/lineSubjectCategories";
 import {
   BUBBLE_COLORS,
   BUBBLE_DECORATIONS,
@@ -19,20 +20,6 @@ const COMBINATION_STYLES = [
   { id: "disguised",  label: "擬態している",   prompt: "disguised as" },
 ];
 
-
-// animal_type の日本語表示名
-const ANIMAL_TYPE_LABELS = {
-  cat: "猫",
-  dog: "犬",
-  zoo: "動物園",
-  aquarium: "水族館",
-  bird: "鳥類",
-  small: "小動物",
-  forest: "森の動物",
-  farm: "牧場・家畜",
-  prehistoric: "恐竜・古代生物",
-  fantasy: "空想の生き物",
-};
 
 // 固定プロンプト（自動で追加される部分）
 const FIXED_PREFIX = "high quality, cute kawaii character";

@@ -9,6 +9,9 @@ const COLORS = {
 };
 
 const SHARED_CSS_COLORS = {
+  "--color-translate-bg": "#d6efff",
+  "--color-translate-text": "#204a65",
+  "--color-translate-border": "#a8d6ef",
   "--color-on-accent": "#ffffff",
   "--color-subdued-on-accent": "rgba(255,255,255,0.8)",
   "--color-error": "#dc2626",

@@ -321,6 +321,19 @@ export const createTables = async (db) => {
     "updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP",
   ]);
 
+  // オリジナルキャラの設定・編集済みプロンプト・基準画像の参照
+  await db.execute(`
+    CREATE TABLE IF NOT EXISTS original_character_projects (
+      project_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      format_version INTEGER NOT NULL DEFAULT 1,
+      data_json TEXT NOT NULL,
+      reference_image_path TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+  `);
+
   // updated_at 自動更新トリガー
   const tablesWithUpdatedAt = [
     "categories",

@@ -1,0 +1,79 @@
+.original-character {
+  color: var(--text-main);
+}
+
+.original-character fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+.original-character-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.original-character button,
+.original-character input,
+.original-character select,
+.original-character textarea {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.original-character button { cursor: pointer; }
+.original-character .original-character-translate-button {
+  background: var(--color-translate-bg);
+  color: var(--color-translate-text);
+  border-color: var(--color-translate-border);
+}
+.original-character button:disabled,
+.original-character fieldset:disabled button { cursor: default; opacity: 0.5; }
+.original-character input[type="checkbox"] { accent-color: var(--accent-color); }
+.original-character input[type="file"] { max-width: 100%; }
+.original-character select { width: 100%; min-width: 0; }
+.original-character .help-popup-button { padding: 0; font-size: 0.8rem; }
+
+.original-character-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.original-character-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.original-character-panel,
+.original-character-row {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.original-character h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+.original-character .original-character-options { margin: 16px 0; }
+.original-character-options label { display: inline-flex; align-items: center; gap: 5px; margin: 8px 14px 8px 0; }
+.original-character-feature-hint { color: var(--text-muted); margin: 8px 0 12px; }
+.original-character .original-character-feature-group {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  padding: 8px 12px;
+  margin: 12px 0;
+}
+.original-character-feature-group legend { font-weight: 600; padding: 0 6px; }
+.original-character textarea { width: 100%; min-height: 100px; resize: vertical; line-height: 1.6; margin-bottom: 12px; }
+.original-character-reference { display: block; max-width: 100%; width: 240px; max-height: 300px; object-fit: contain; margin-top: 14px; }
+.original-character-rows { display: grid; gap: 12px; }
+.original-character-row { margin: 0; background: var(--bg-main); }
