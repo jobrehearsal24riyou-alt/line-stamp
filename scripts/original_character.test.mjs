@@ -75,7 +75,11 @@ test('新規・既存DBへの追加と手動編集の保存・復元・再保存
     loaded.data.rows[4].prompt = 'changed manually';
     await storage.saveCharacterProject(loaded);
     assert.equal((await storage.loadCharacterProject(project.id)).data.rows[4].prompt, 'changed manually');
-    assert.equal((await storage.listCharacterProjects()).length, 1);
+    const library = await storage.listCharacterProjects();
+    assert.equal(library.length, 1);
+    assert.equal(library[0].name, 'テストキャラ');
+    assert.equal(library[0].reference_image_path, project.referencePath);
+    assert.ok(!Number.isNaN(Date.parse(library[0].updated_at)));
     assert.deepEqual(await storage.loadCharacterProjectsOptions(), { subjects: [], combinations: [], styles: [], parts: [], combinationCategories: [] });
     await db.run("INSERT INTO line_combination_categories(category_id,name_ja) VALUES ('custom-tools','独自の道具')");
     await db.run("INSERT INTO line_combinations(combination_id,category_id,name_ja,name_en) VALUES ('custom-pen','custom-tools','ペン','pen')");

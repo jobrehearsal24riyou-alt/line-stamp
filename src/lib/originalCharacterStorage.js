@@ -12,7 +12,7 @@ async function database() {
 
 export async function listCharacterProjects() {
   const db = await database();
-  return db.select("SELECT project_id, name, updated_at FROM original_character_projects ORDER BY updated_at DESC, project_id;");
+  return db.select("SELECT project_id, name, updated_at, reference_image_path FROM original_character_projects ORDER BY updated_at DESC, project_id;");
 }
 
 export async function loadCharacterProjectsOptions() {

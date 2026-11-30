@@ -15,6 +15,16 @@
   margin-bottom: 12px;
 }
 
+/* ラベルのある欄と単独ボタンを、操作部分の下端で揃える。 */
+.original-character-project-toolbar { align-items: flex-end; }
+.original-character-project-toolbar button,
+.original-character-project-toolbar input,
+.original-character-project-toolbar select {
+  box-sizing: border-box;
+  height: 42px;
+  margin: 0;
+}
+
 .original-character button,
 .original-character input,
 .original-character select,
@@ -46,11 +56,102 @@
   min-width: 0;
 }
 
+.original-character-field > span {
+  font-weight: 700;
+}
+
+.original-character-subject-selector { position: relative; min-width: 0; }
+.original-character .original-character-subject-trigger,
+.original-character .original-character-subject-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  text-align: left;
+  box-sizing: border-box;
+  padding: 5px 10px;
+}
+.original-character-subject-icon { width: 30px; height: 30px; flex: 0 0 30px; display: block; }
+.original-character-subject-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.original-character-subject-arrow { flex-shrink: 0; font-size: 0.85em; }
+.original-character-subject-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: min(360px, 50vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 6px 20px var(--color-popup-shadow);
+  padding: 4px;
+}
+.original-character .original-character-subject-option { border: 0; }
+.original-character .original-character-subject-option.is-active { background: var(--bg-card-hover); }
+.original-character-subject-option[aria-selected="true"] { font-weight: 700; }
+.original-character-subject-trigger:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+
 .original-character-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
   margin-bottom: 16px;
+}
+
+/* 関連項目を1枚のタイルにまとめ、個別項目は共通の背景にする。 */
+.original-character-settings-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  align-items: stretch;
+  margin-bottom: 16px;
+}
+.original-character .original-character-settings-tile {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 0;
+  min-width: 0;
+  align-content: start;
+}
+/* 2行になるラベルに高さを合わせ、同じ行のセレクト位置を揃える。 */
+.original-character-settings-tile .original-character-field {
+  grid-template-rows: minmax(2.8em, auto) auto;
+  align-content: start;
+}
+.original-character-settings-tile select { box-sizing: border-box; height: 42px; }
+.original-character .original-character-settings-tile--motif {
+  grid-column: span 2;
+  background: var(--color-character-motif-bg);
+}
+.original-character .original-character-settings-tile--combination {
+  grid-column: span 3;
+  background: var(--color-character-combination-bg);
+}
+.original-character .original-character-settings-tile--appearance {
+  grid-column: span 2;
+  background: var(--color-character-appearance-bg);
+}
+.original-character .original-character-settings-tile--single {
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--bg-card-hover);
+}
+@media (max-width: 1000px) {
+  .original-character-settings-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .original-character .original-character-settings-tile--motif,
+  .original-character .original-character-settings-tile--combination,
+  .original-character .original-character-settings-tile--appearance { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .original-character-settings-tiles { grid-template-columns: minmax(0, 1fr); }
+  .original-character .original-character-settings-tile { grid-template-columns: minmax(0, 1fr); }
 }
 
 .original-character-panel,
@@ -73,7 +174,67 @@
   margin: 12px 0;
 }
 .original-character-feature-group legend { font-weight: 600; padding: 0 6px; }
+.original-character-feature-subgroups { display: flex; flex-wrap: wrap; gap: 12px; }
+.original-character-feature-subgroup {
+  flex: 1 1 180px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--bg-card-hover);
+}
+.original-character-feature-subgroup h4 { margin: 0 0 4px; font-size: inherit; }
 .original-character textarea { width: 100%; min-height: 100px; resize: vertical; line-height: 1.6; margin-bottom: 12px; }
 .original-character-reference { display: block; max-width: 100%; width: 240px; max-height: 300px; object-fit: contain; margin-top: 14px; }
 .original-character-rows { display: grid; gap: 12px; }
 .original-character-row { margin: 0; background: var(--bg-main); }
+
+.original-character .original-character-library {
+  width: min(920px, calc(100vw - 32px));
+  max-height: 85vh;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-card);
+  color: var(--text-main);
+}
+.original-character-library[open] { display: flex; flex-direction: column; gap: 12px; }
+.original-character-library::backdrop { background: var(--color-overlay); }
+.original-character-library-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.original-character .original-character-library-header h3 { margin: 0; }
+.original-character-library > .original-character-feature-hint { margin: 0; }
+.original-character-library-list {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.original-character-library-card {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-main);
+}
+.original-character-library-card h4 { margin: 10px 0 4px; overflow-wrap: anywhere; }
+.original-character-library-card .original-character-feature-hint { margin: 4px 0 12px; font-size: 0.85rem; }
+.original-character-library-card button { width: 100%; }
+.original-character-library-thumbnail {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-image-bg);
+  color: var(--color-translate-text);
+  border-radius: 6px;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.original-character-library-thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 520px) {
+  .original-character .original-character-library { padding: 14px; }
+  .original-character-library-list { grid-template-columns: minmax(0, 1fr); }
+}

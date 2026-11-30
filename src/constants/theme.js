@@ -36,6 +36,9 @@ const SHARED_CSS_COLORS = {
 const createBaseTheme = (isDarkMode) => ({
   cssVariables: {
     ...SHARED_CSS_COLORS,
+    "--color-character-motif-bg": isDarkMode ? "#193c35" : "#e9f6ef",
+    "--color-character-combination-bg": isDarkMode ? "#233852" : "#eaf3fc",
+    "--color-character-appearance-bg": isDarkMode ? "#3b2e4e" : "#f3edfa",
     "--bg-main": isDarkMode ? "#0f172a" : "#f8fafc",
     "--bg-card": isDarkMode ? "#1e293b" : "#ffffff",
     "--bg-card-hover": isDarkMode ? "#334155" : "#f1f5f9",

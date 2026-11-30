@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import HelpPopup from "./HelpPopup";
+import SavedCharacterLibrary from "./SavedCharacterLibrary";
+import SubjectSelector from "./SubjectSelector";
 import {
   BODY_TYPES, CHARACTER_COLORS, CHARACTER_FEATURES, CHARACTER_FEATURE_CATEGORIES, PERSONALITIES,
   EXPRESSIONS, CHARACTER_RELATIONS, newCharacterSettings,
@@ -10,7 +12,7 @@ import {
   baseCharacterPrompt, differenceCharacterPrompt, randomCharacterRows, randomCharacterRow,
 } from "../lib/originalCharacterPrompts";
 import {
-  listCharacterProjects, loadCharacterProjectsOptions, loadCharacterProject,
+  loadCharacterProjectsOptions, loadCharacterProject,
   saveCharacterProject, saveCharacterReference, readCharacterReference,
 } from "../lib/originalCharacterStorage";
 import "./OriginalCharacterMaker.css";
@@ -43,7 +45,7 @@ function Choice({ label, value, items, onChange, disabled = false }) {
 /** 同じキャラの基準画像と8枚のプロンプトを編集・保存する画面。 */
 export default function OriginalCharacterMaker({ theme, active }) {
   const [project, setProject] = useState(newProject);
-  const [projects, setProjects] = useState([]);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [options, setOptions] = useState({ subjects: [], combinations: [], styles: [], parts: [], combinationCategories: [] });
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(true);
@@ -79,9 +81,9 @@ export default function OriginalCharacterMaker({ theme, active }) {
   useEffect(() => {
     if (!active) return;
     let cancelled = false;
-    Promise.all([listCharacterProjects(), loadCharacterProjectsOptions()])
-      .then(([saved, choices]) => {
-        if (!cancelled) { setProjects(saved); setOptions(choices); }
+    loadCharacterProjectsOptions()
+      .then((choices) => {
+        if (!cancelled) setOptions(choices);
       })
       .catch((failure) => { if (!cancelled) setError(String(failure)); })
       .finally(() => { if (!cancelled) setBusy(false); });
@@ -177,7 +179,7 @@ export default function OriginalCharacterMaker({ theme, active }) {
   }
 
   async function openProject(id) {
-    if (!id || !confirmDiscard()) return;
+    if (!id || !confirmDiscard()) return false;
     setBusy(true); setError(""); setNotice("");
     try {
       const loaded = await loadCharacterProject(id);
@@ -192,7 +194,8 @@ export default function OriginalCharacterMaker({ theme, active }) {
       }
       setProject(loaded); setReferenceBlob(blob); setPendingReference(null);
       setDirty(false); setCopiedIndex(null);
-    } catch (failure) { setError(String(failure)); }
+      return true;
+    } catch (failure) { setError(String(failure)); throw failure; }
     finally { setBusy(false); }
   }
 
@@ -209,8 +212,6 @@ export default function OriginalCharacterMaker({ theme, active }) {
       await saveCharacterProject(saved);
       setProject(saved); setPendingReference(null); setDirty(false);
       setNotice("キャラ設定・基準画像・8枚分のプロンプトを保存しました。");
-      try { setProjects(await listCharacterProjects()); }
-      catch (failure) { setError(`保存は完了しましたが、一覧を更新できませんでした。 ${String(failure)}`); }
     } catch (failure) { setError(`保存できませんでした。 ${String(failure)}`); }
     finally { setBusy(false); }
   }
@@ -294,15 +295,9 @@ export default function OriginalCharacterMaker({ theme, active }) {
   return <section className="original-character">
     <h2 style={{ color: theme.lineColor }}>オリジナルキャラ</h2>
     <fieldset disabled={busy || translating}>
-      <div className="original-character-toolbar">
+      <div className="original-character-toolbar original-character-project-toolbar">
         <button type="button" onClick={startNew}>新しく作る</button>
-        <label className="original-character-field">
-          <span>保存したキャラを開く</span>
-          <select value="" onChange={(event) => openProject(event.target.value)}>
-            <option value="">選択してください</option>
-            {projects.map((item) => <option key={item.project_id} value={item.project_id}>{item.name}</option>)}
-          </select>
-        </label>
+        <button type="button" onClick={() => setLibraryOpen(true)}>保存したキャラを見る</button>
         <label className="original-character-field">
           <span>キャラの名前</span>
           <input value={project.name} onChange={(event) => changeProject((current) => ({ ...current, name: event.target.value }))} />
@@ -311,6 +306,7 @@ export default function OriginalCharacterMaker({ theme, active }) {
         {dirty && <span role="status">未保存の変更があります</span>}
       </div>
     </fieldset>
+    {libraryOpen && active && <SavedCharacterLibrary onOpen={openProject} onClose={() => setLibraryOpen(false)} theme={theme} />}
     {busy && <p role="status">処理中…</p>}
     {notice && <p role="status" style={{ color: theme.successColor }}>{notice}</p>}
     {error && <p role="alert" style={{ color: "var(--color-error)" }}>{error}</p>}
@@ -318,7 +314,8 @@ export default function OriginalCharacterMaker({ theme, active }) {
     <fieldset disabled={busy || translating}>
       <section className="original-character-panel">
         <h3>キャラ設定 <HelpPopup label="キャラ設定" text={"モチーフ・追加モチーフはカテゴリを選んでから種別を選びます。\n追加モチーフは指定なしでも作成できます。\n見た目の特徴は複数選べます。\n画風やキャラ設定は8枚に共通して使います。"} align="left" /></h3>
-        <div className="original-character-grid">
+        <div className="original-character-settings-tiles">
+          <div role="group" aria-label="モチーフ" className="original-character-settings-tile original-character-settings-tile--motif">
           <Choice label="モチーフのカテゴリ" value={motifCategory} items={[
             { id: "", label: "カテゴリを選択してください" },
             ...motifCategories.map((id) => ({ id, label: `${ANIMAL_TYPE_ICONS[id] || "🐾"} ${ANIMAL_TYPE_LABELS[id] || (id === "__saved__" ? "保存したモチーフ" : id)}` })),
@@ -326,12 +323,14 @@ export default function OriginalCharacterMaker({ theme, active }) {
             ...current, data: { ...current.data, motifCategory: category,
               settings: { ...current.data.settings, subject: null } },
           }))} />
-          <Choice label="モチーフの種別" value={settings.subject?.subject_id || ""} disabled={!motifCategory} items={[
+          <SubjectSelector key={motifCategory} label="モチーフの種別" value={settings.subject?.subject_id || ""} disabled={!motifCategory || busy || translating} items={[
             { id: "", label: motifCategory ? "種別を選択してください" : "先にカテゴリを選択してください" },
             ...motifSubjects.map((item) => ({ id: item.subject_id, label: item.name_ja })),
             ...(settings.subject && !motifSubjects.some((item) => item.subject_id === settings.subject.subject_id)
               ? [{ id: settings.subject.subject_id, label: settings.subject.name_ja }] : []),
           ]} onChange={(id) => changeSettings({ subject: options.subjects.find((item) => item.subject_id === id) || null })} />
+          </div>
+          <div role="group" aria-label="追加モチーフ（任意）" className="original-character-settings-tile original-character-settings-tile--combination">
           <Choice label="追加モチーフのカテゴリ（任意）" value={combinationCategory} items={[
             { id: "", label: "指定なし" },
             ...options.combinationCategories.map((item) => ({ id: item.category_id, label: `${COMBINATION_CATEGORY_ICONS[item.category_id] || "🧩"} ${item.name_ja}` })),
@@ -348,10 +347,18 @@ export default function OriginalCharacterMaker({ theme, active }) {
               ? [{ id: settings.combination.combination_id, label: settings.combination.name_ja }] : []),
           ]} onChange={(id) => changeSettings({ combination: options.combinations.find((item) => item.combination_id === id) || null })} />
           <Choice label="追加モチーフとの関係" value={settings.relationId} items={CHARACTER_RELATIONS} onChange={(relationId) => changeSettings({ relationId })} />
+          </div>
+          <div className="original-character-settings-tile original-character-settings-tile--single">
           <Choice label="体形" value={settings.bodyId} items={BODY_TYPES} onChange={(bodyId) => changeSettings({ bodyId })} />
+          </div>
+          <div role="group" aria-label="主色・差し色" className="original-character-settings-tile original-character-settings-tile--appearance">
           <Choice label="主色" value={settings.mainColorId} items={CHARACTER_COLORS} onChange={(mainColorId) => changeSettings({ mainColorId })} />
           <Choice label="差し色" value={settings.accentColorId} items={CHARACTER_COLORS} onChange={(accentColorId) => changeSettings({ accentColorId })} />
+          </div>
+          <div className="original-character-settings-tile original-character-settings-tile--single">
           <Choice label="性格（任意）" value={settings.personalityId} items={PERSONALITIES} onChange={(personalityId) => changeSettings({ personalityId })} />
+          </div>
+          <div className="original-character-settings-tile original-character-settings-tile--single">
           <Choice label="画風（任意）" value={settings.styleId} items={[
             { id: "", label: "指定なし" }, ...options.styles.map((item) => ({ id: item.style_id, label: item.style_name_ja })),
             ...(settings.styleId && !options.styles.some((item) => item.style_id === settings.styleId)
@@ -360,17 +367,24 @@ export default function OriginalCharacterMaker({ theme, active }) {
             const first = options.parts.find((item) => item.style_id === styleId);
             changeSettings({ styleId, styleParts: first ? [first.prompt_text] : [] });
           }} />
+          </div>
         </div>
         <fieldset className="original-character-options">
           <legend>見た目の特徴（複数選択可）</legend>
           <p className="original-character-feature-hint">カテゴリをまたいで複数選べます。</p>
           {CHARACTER_FEATURE_CATEGORIES.map((category) => <fieldset className="original-character-feature-group" key={category.id}>
             <legend>{category.label}</legend>
-            {CHARACTER_FEATURES.filter((item) => item.categoryId === category.id).map((item) => <label key={item.id}>
-              <input type="checkbox" checked={settings.featureIds.includes(item.id)}
-                onChange={() => changeSettings({ featureIds: settings.featureIds.includes(item.id)
-                  ? settings.featureIds.filter((id) => id !== item.id) : [...settings.featureIds, item.id] })} />{item.label}
-            </label>)}
+            <div className="original-character-feature-subgroups">
+              {category.groups.map((group) => <div key={group.id} className="original-character-feature-subgroup"
+                role="group" aria-labelledby={`character-feature-${category.id}-${group.id}`}>
+                <h4 id={`character-feature-${category.id}-${group.id}`}>{group.label}</h4>
+                {group.featureIds.map((id) => CHARACTER_FEATURES.find((item) => item.id === id)).filter(Boolean).map((item) => <label key={item.id}>
+                  <input type="checkbox" checked={settings.featureIds.includes(item.id)}
+                    onChange={() => changeSettings({ featureIds: settings.featureIds.includes(item.id)
+                      ? settings.featureIds.filter((id) => id !== item.id) : [...settings.featureIds, item.id] })} />{item.label}
+                </label>)}
+              </div>)}
+            </div>
           </fieldset>)}
         </fieldset>
         {settings.styleId && <fieldset className="original-character-options">
