@@ -31,6 +31,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci
 
+      - name: Test prompt generation and saved characters
+        run: node --test scripts/original_character.test.mjs scripts/local_llm.test.mjs
+
       - name: Verify bundled LLM assets
         shell: pwsh
         run: |
@@ -56,7 +59,17 @@ jobs:
         with:
           tagName: app-v__VERSION__
           releaseName: "prompt_make_projects v__VERSION__"
-          releaseBody: "Windows x64 installer, ZIP installer, and updater artifacts."
+          releaseBody: |
+            オリジナルキャラの8枚セット作成・保存機能を追加しました。
+            - キャラ設定・基準画像・編集済みプロンプトを保存し、名前と画像から検索して開けます。
+            - モチーフはカテゴリと種別で選択でき、80種類のアイコンを表示します。
+            - 見た目の特徴を17項目・各5種類、合計85種類から複数選べます。
+            - 16枚セット、ギャラリーの年月切り替えにも対応しています。
+            - ローカルAIの起動中は日本語の特徴を英語に変換できます。
+
+            Windows x64用です。初回インストールは -setup.exe または同じインストーラーを収めたZIPを利用してください。
+            既存アプリは設定画面の更新確認から更新できます。
+            ローカルAI本体とモデルを同封しています（約1.1GB）。
           releaseDraft: true
           prerelease: false
 
@@ -81,3 +94,46 @@ jobs:
         run: |
           $version = (Get-Content "src-tauri/tauri.conf.json" | ConvertFrom-Json).version
           gh release upload "app-v$version" "${{ steps.zip-installer.outputs.archive }}" --clobber
+
+      - name: Verify updater artifacts and publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = (Get-Content "src-tauri/tauri.conf.json" | ConvertFrom-Json).version
+          $tag = "app-v$version"
+          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$tag"
+          if ($LASTEXITCODE -ne 0) { throw "Cannot read release metadata" }
+          $release = $releaseJson | ConvertFrom-Json
+          $installer = "prompt_make_projects_${version}_x64-setup.exe"
+          $msi = "prompt_make_projects_${version}_x64_en-US.msi"
+          $required = @("latest.json", $installer, "$installer.sig", "$($installer.Replace('.exe', '.zip'))", $msi, "$msi.sig")
+          foreach ($name in $required) {
+            $asset = $release.assets | Where-Object { $_.name -eq $name }
+            if (!$asset -or $asset.size -le 0) { throw "Missing or empty release asset: $name" }
+          }
+          $verifyDir = Join-Path $env:RUNNER_TEMP "verify-release-$version"
+          New-Item -ItemType Directory -Force -Path $verifyDir | Out-Null
+          gh release download $tag --pattern "latest.json" --dir $verifyDir --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Cannot download updater manifest" }
+          $manifestPath = Join-Path $verifyDir "latest.json"
+          $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
+          if ($manifest.version -ne $version) { throw "Updater version does not match app version" }
+          foreach ($platform in @("windows-x86_64", "windows-x86_64-nsis", "windows-x86_64-msi")) {
+            $entry = $manifest.platforms.$platform
+            if (!$entry -or !$entry.signature) { throw "Missing signed updater platform: $platform" }
+            $artifact = $release.assets | Where-Object { $_.url -eq $entry.url -or $_.browser_download_url -eq $entry.url }
+            if (!$artifact -or $artifact.name -notin @($installer, $msi)) { throw "Updater asset does not belong to this release: $platform" }
+            gh release download $tag --pattern "$($artifact.name).sig" --dir $verifyDir --clobber
+            if ($LASTEXITCODE -ne 0) { throw "Cannot download updater signature" }
+            $signature = (Get-Content (Join-Path $verifyDir "$($artifact.name).sig") -Raw).Trim()
+            if ($entry.signature.Trim() -ne $signature) { throw "Updater signature does not match artifact: $platform" }
+            # 公開後に認証なしで取得できる、配布ファイルの直接URLに揃える。
+            $entry.url = $artifact.browser_download_url
+          }
+          $manifest | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $manifestPath -Encoding utf8NoBOM
+          gh release upload $tag $manifestPath --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Cannot upload verified updater manifest" }
+          gh release edit $tag --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw "Cannot publish release" }
