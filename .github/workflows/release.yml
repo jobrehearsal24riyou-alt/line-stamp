@@ -34,6 +34,10 @@ jobs:
       - name: Test prompt generation and saved characters
         run: node --test scripts/original_character.test.mjs scripts/local_llm.test.mjs
 
+      - name: Prepare verified Windows installer tools
+        shell: pwsh
+        run: ./scripts/prepare-windows-bundler.ps1
+
       - name: Verify bundled LLM assets
         shell: pwsh
         run: |
